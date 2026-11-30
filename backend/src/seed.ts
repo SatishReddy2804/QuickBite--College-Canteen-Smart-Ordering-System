@@ -26,13 +26,17 @@ export const seedDemoDatabase = async (options: { confirmReset?: boolean } = {})
     );
   }
 
-  const mongoUri = config.mongoUri;
-  if (!mongoUri || mongoUri.trim() === '') {
-    throw new Error('MONGODB_URI is not set. Set it in backend/.env');
-  }
+  if (mongoose.connection.readyState !== 1) {
+    const mongoUri = config.mongoUri;
+    if (!mongoUri || mongoUri.trim() === '') {
+      throw new Error('MONGODB_URI is not set. Set it in backend/.env');
+    }
 
-  logger.info('Starting QuickBite local demo database seeding...');
-  await mongoose.connect(mongoUri);
+    logger.info('Starting QuickBite local demo database seeding...');
+    await mongoose.connect(mongoUri);
+  } else {
+    logger.info('Starting QuickBite local demo database seeding on active connection...');
+  }
 
   await Promise.all([
     User.deleteMany({}),

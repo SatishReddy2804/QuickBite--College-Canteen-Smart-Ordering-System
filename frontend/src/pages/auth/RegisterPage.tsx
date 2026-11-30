@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Utensils, ArrowRight, AlertCircle } from 'lucide-react';
+import { Utensils, ArrowRight, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { api } from '../../services/api.js';
 import { useAuth } from '../../contexts/AuthContext.js';
 
@@ -11,6 +11,7 @@ export const RegisterPage: React.FC = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [studentId, setStudentId] = useState('');
   const [department, setDepartment] = useState('');
   const [phone, setPhone] = useState('');
@@ -42,10 +43,17 @@ export const RegisterPage: React.FC = () => {
         login(res.token, res.user, res.refreshToken);
         navigate('/');
       } else {
-        setError(res.error || 'Registration failed');
+        const detailMsg = Array.isArray(res.details) && res.details.length > 0
+          ? res.details.map((d: any) => d.message).join(', ')
+          : null;
+        setError(detailMsg || res.error || 'Registration failed');
       }
     } catch (err: any) {
-      setError(err.message || 'Error creating account');
+      if (err?.message === 'Failed to fetch') {
+        setError('Unable to reach the backend server (port 5000). Please wait a moment for the server to start or check that it is running.');
+      } else {
+        setError(err.message || 'Error creating account');
+      }
     } finally {
       setLoading(false);
     }
@@ -166,15 +174,25 @@ export const RegisterPage: React.FC = () => {
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                 Password
               </label>
-              <input
-                type="password"
-                required
-                minLength={8}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Min 8 chars, Upper + Lower + Number"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-navy/20 focus:border-brand-navy"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Min 8 chars, Upper + Lower + Number"
+                  className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-navy/20 focus:border-brand-navy"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
               <p className="text-[11px] text-slate-400 mt-1">
                 Minimum 8 characters including uppercase, lowercase, and a digit.
               </p>

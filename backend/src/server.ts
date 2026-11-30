@@ -17,7 +17,11 @@ const startServer = async () => {
     if (useMemoryDb && !config.isProduction) {
       logger.info('USE_MEMORY_DB=true — Starting in-memory MongoDB instance for local development...');
       const { MongoMemoryServer } = await import('mongodb-memory-server');
-      const mongod = await MongoMemoryServer.create();
+      const mongod = await MongoMemoryServer.create({
+        instance: {
+          launchTimeout: 30000,
+        },
+      });
       mongoUri = mongod.getUri();
       logger.info({ uri: mongoUri }, 'In-memory MongoDB started');
 
