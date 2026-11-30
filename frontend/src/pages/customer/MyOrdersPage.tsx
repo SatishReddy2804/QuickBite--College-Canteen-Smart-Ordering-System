@@ -1,20 +1,31 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Clock, ArrowRight, PackageCheck, AlertCircle } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Clock, ArrowRight, RotateCcw } from 'lucide-react';
 import { api } from '../../services/api.js';
-import { Order } from '../../types/index.js';
+import { useCart } from '../../contexts/CartContext.js';
+import { Order, MenuItem } from '../../types/index.js';
 
 export const MyOrdersPage: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
+  const [menuById, setMenuById] = useState<Record<string, MenuItem>>({});
   const [loading, setLoading] = useState<boolean>(true);
+  const { addItem } = useCart();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchOrders = async () => {
       try {
         setLoading(true);
-        const res = await api.getMyOrders();
-        if (res.success && res.orders) {
-          setOrders(res.orders);
+        const [ordersRes, menuRes] = await Promise.all([api.getMyOrders(), api.getMenuItems()]);
+        if (ordersRes.success && ordersRes.orders) {
+          setOrders(ordersRes.orders);
+        }
+        if (menuRes.success && menuRes.items) {
+          const map: Record<string, MenuItem> = {};
+          menuRes.items.forEach((m: MenuItem) => {
+            map[m._id] = m;
+          });
+          setMenuById(map);
         }
       } catch (err) {
         console.error('Failed to load orders', err);
@@ -26,12 +37,28 @@ export const MyOrdersPage: React.FC = () => {
     fetchOrders();
   }, []);
 
+  const handleOrderAgain = (order: Order) => {
+    let added = 0;
+    for (const it of order.items) {
+      const liveItem = menuById[it.menuItemId];
+      if (liveItem && liveItem.isAvailable && !liveItem.isSoldOut) {
+        addItem(liveItem, it.quantity, it.customization);
+        added += 1;
+      }
+    }
+    if (added > 0) {
+      navigate('/cart');
+    }
+  };
+
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-2xl font-extrabold text-brand-navy">My Campus Orders</h1>
-          <p className="text-xs text-slate-500 mt-1">Track active dining orders and review receipt history</p>
+          <p className="text-xs text-slate-500 mt-1">
+            Track active dining orders, review digital receipts &amp; reorder favourites
+          </p>
         </div>
         <Link
           to="/"
@@ -51,7 +78,9 @@ export const MyOrdersPage: React.FC = () => {
         <div className="text-center py-16 bg-white rounded-2xl border border-slate-100">
           <Clock className="w-12 h-12 text-slate-300 mx-auto mb-3" />
           <h3 className="text-base font-bold text-slate-700">No orders placed yet</h3>
-          <p className="text-xs text-slate-500 mt-1 mb-4">You haven't placed any food orders today.</p>
+          <p className="text-xs text-slate-500 mt-1 mb-4">
+            You haven&apos;t placed any food orders today.
+          </p>
           <Link
             to="/"
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-navy text-white text-xs font-semibold"
@@ -64,6 +93,7 @@ export const MyOrdersPage: React.FC = () => {
           {orders.map((order) => {
             const isCompleted = order.status === 'COMPLETED';
             const isReady = order.status === 'READY';
+            const isCancelled = order.status === 'CANCELLED';
 
             return (
               <div
@@ -71,7 +101,7 @@ export const MyOrdersPage: React.FC = () => {
                 className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm hover:border-slate-200 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
               >
                 <div>
-                  <div className="flex items-center gap-3 mb-1.5">
+                  <div className="flex flex-wrap items-center gap-2 mb-1.5">
                     <span className="font-mono text-xs font-bold text-brand-navy">
                       #{order.orderNumber}
                     </span>
@@ -80,14 +110,19 @@ export const MyOrdersPage: React.FC = () => {
                     </span>
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                        isCompleted
+                        isCancelled
+                          ? 'bg-red-100 text-red-700'
+                          : isCompleted
                           ? 'bg-slate-100 text-slate-600'
                           : isReady
-                          ? 'bg-emerald-100 text-emerald-800 animate-pulse'
+                          ? 'bg-emerald-100 text-emerald-800'
                           : 'bg-amber-100 text-amber-800'
                       }`}
                     >
                       {order.status}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">
+                      {order.paymentStatus.replace(/_/g, ' ')}
                     </span>
                   </div>
 
@@ -105,15 +140,22 @@ export const MyOrdersPage: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end pt-3 sm:pt-0 border-t sm:border-0 border-slate-100">
+                <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end pt-3 sm:pt-0 border-t sm:border-0 border-slate-100">
                   <span className="text-base font-extrabold text-brand-navy">
                     ₹{order.totalAmount}
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => handleOrderAgain(order)}
+                    className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" /> Reorder
+                  </button>
                   <Link
                     to={`/orders/${order._id}`}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-brand-navy hover:text-white text-slate-700 text-xs font-semibold transition-colors"
                   >
-                    Track <ArrowRight className="w-3.5 h-3.5" />
+                    Track &amp; QR <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
               </div>

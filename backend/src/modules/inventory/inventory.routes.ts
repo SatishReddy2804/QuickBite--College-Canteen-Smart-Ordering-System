@@ -3,6 +3,8 @@ import {
   getInventoryList,
   createInventoryItem,
   updateInventoryItem,
+  getInventoryMovements,
+  getReorderSuggestions,
   getRecipes,
   saveRecipe,
   getWasteRecords,
@@ -15,6 +17,8 @@ const router = Router();
 router.get('/', authenticate, requireRole('OWNER'), getInventoryList);
 router.post('/', authenticate, requireRole('OWNER'), createInventoryItem);
 router.put('/:id', authenticate, requireRole('OWNER'), updateInventoryItem);
+router.get('/movements', authenticate, requireRole('OWNER'), getInventoryMovements);
+router.get('/reorder-suggestions', authenticate, requireRole('OWNER'), getReorderSuggestions);
 
 router.get('/recipes', authenticate, requireRole('OWNER'), getRecipes);
 router.post('/recipes', authenticate, requireRole('OWNER'), saveRecipe);

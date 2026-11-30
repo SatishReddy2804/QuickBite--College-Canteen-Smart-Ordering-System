@@ -1,24 +1,83 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Trash2, Plus, Minus, Clock, ShieldCheck, ArrowRight, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import {
+  Trash2,
+  Plus,
+  Minus,
+  Clock,
+  ShieldCheck,
+  ArrowRight,
+  AlertTriangle,
+  CreditCard,
+  Banknote,
+  FlaskConical,
+  Store,
+} from 'lucide-react';
 import { useCart } from '../../contexts/CartContext.js';
 import { useAuth } from '../../contexts/AuthContext.js';
+import { useSocket } from '../../contexts/SocketContext.js';
 import { api } from '../../services/api.js';
-import { PickupSlot } from '../../types/index.js';
+import { loadRazorpayCheckout } from '../../services/razorpay.js';
+import { PickupSlot, CanteenSettings } from '../../types/index.js';
 
 export const CartPage: React.FC = () => {
   const { items, updateQuantity, removeItem, clearCart, subtotal, tax, total } = useCart();
   const { isAuthenticated, user } = useAuth();
+  const { socket } = useSocket();
   const navigate = useNavigate();
 
   const [pickupPreference, setPickupPreference] = useState<'ASAP' | 'SCHEDULED'>('ASAP');
   const [pickupSlots, setPickupSlots] = useState<PickupSlot[]>([]);
   const [selectedSlotId, setSelectedSlotId] = useState<string>('');
+  const [paymentChoice, setPaymentChoice] = useState<'ONLINE' | 'COUNTER'>('ONLINE');
   const [loadingSlots, setLoadingSlots] = useState<boolean>(false);
   const [orderProcessing, setOrderProcessing] = useState<boolean>(false);
+  const [paymentStepMessage, setPaymentStepMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [canteenSettings, setCanteenSettings] = useState<CanteenSettings | null>(null);
 
-  // Load available pickup slots
+  const idempotencyKeyRef = useRef<string>(`idem_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`);
+
+  // Refresh idempotency key whenever cart contents change
+  useEffect(() => {
+    idempotencyKeyRef.current = `idem_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  }, [items, pickupPreference, selectedSlotId]);
+
+  useEffect(() => {
+    api.getCanteenStatus().then((res) => {
+      if (res.success && res.settings) {
+        setCanteenSettings(res.settings);
+        if (!res.settings.effectivelyOpen && res.settings.allowScheduledWhenClosed) {
+          setPickupPreference('SCHEDULED');
+        }
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!socket) return;
+    const onSlotUpdate = (updatedSlot: any) => {
+      setPickupSlots((prev) =>
+        prev.map((s) =>
+          s._id === updatedSlot._id
+            ? { ...s, reservedCount: updatedSlot.reservedCount, status: updatedSlot.status }
+            : s
+        )
+      );
+    };
+    const onCanteenChange = (st: any) => {
+      setCanteenSettings((prev) =>
+        prev ? { ...prev, isOpen: st.isOpen, effectivelyOpen: st.effectivelyOpen ?? st.isOpen } : st
+      );
+    };
+    socket.on('pickup:slot_updated', onSlotUpdate);
+    socket.on('canteen:status_changed', onCanteenChange);
+    return () => {
+      socket.off('pickup:slot_updated', onSlotUpdate);
+      socket.off('canteen:status_changed', onCanteenChange);
+    };
+  }, [socket]);
+
   useEffect(() => {
     if (pickupPreference === 'SCHEDULED') {
       const loadSlots = async () => {
@@ -27,7 +86,9 @@ export const CartPage: React.FC = () => {
           const res = await api.getPickupSlots();
           if (res.success && res.slots) {
             setPickupSlots(res.slots);
-            const firstAvailable = res.slots.find((s: PickupSlot) => s.status !== 'FULL');
+            const firstAvailable = res.slots.find(
+              (s: PickupSlot) => s.status !== 'FULL' && !s.isExpired
+            );
             if (firstAvailable) setSelectedSlotId(firstAvailable._id);
           }
         } catch (err) {
@@ -40,24 +101,40 @@ export const CartPage: React.FC = () => {
     }
   }, [pickupPreference]);
 
+  const devSimUiAllowed =
+    !import.meta.env.PROD && import.meta.env.VITE_ENABLE_DEV_PAYMENT_SIMULATOR === 'true';
+
+  const isCanteenClosed = canteenSettings ? !canteenSettings.effectivelyOpen : false;
+  const asapBlocked = isCanteenClosed;
+  const scheduledBlocked = isCanteenClosed && !canteenSettings?.allowScheduledWhenClosed;
+
   const handleCheckout = async () => {
     if (!isAuthenticated) {
       navigate('/login?redirect=/cart');
       return;
     }
 
-    if (items.length === 0) return;
+    if (items.length === 0 || orderProcessing) return;
+
+    if (pickupPreference === 'ASAP' && asapBlocked) {
+      setErrorMessage(
+        canteenSettings?.closureMessage ||
+          'Canteen is currently closed for ASAP orders. Select Scheduled Pickup if enabled.'
+      );
+      return;
+    }
 
     if (pickupPreference === 'SCHEDULED' && !selectedSlotId) {
-      setErrorMessage('Please select a pickup time slot');
+      setErrorMessage('Please select an available upcoming pickup time slot');
       return;
     }
 
     try {
       setOrderProcessing(true);
       setErrorMessage(null);
+      setPaymentStepMessage('Validating items, stock & slot capacity...');
 
-      // 1. Create Order on Backend
+      // 1. Create Order atomically on backend with idempotency key
       const orderPayload = {
         items: items.map((i) => ({
           menuItemId: i.menuItem._id,
@@ -68,56 +145,123 @@ export const CartPage: React.FC = () => {
         pickupSlotId: pickupPreference === 'SCHEDULED' ? selectedSlotId : undefined,
       };
 
-      const orderRes = await api.createOrder(orderPayload);
+      const orderRes = await api.createOrder(orderPayload, idempotencyKeyRef.current);
       if (!orderRes.success || !orderRes.order) {
         throw new Error(orderRes.error || 'Failed to place order');
       }
 
       const createdOrder = orderRes.order;
 
-      // 2. Initialize Payment Gateway / Dev Simulator
+      // Option A: Customer selected Pay at Counter
+      if (paymentChoice === 'COUNTER') {
+        setPaymentStepMessage('Registering Pay at Counter order...');
+        const counterRes = await api.payAtCounter(createdOrder._id);
+        if (!counterRes.success) {
+          throw new Error(counterRes.error || 'Failed to register counter payment');
+        }
+        clearCart();
+        navigate(`/orders/${createdOrder._id}`);
+        return;
+      }
+
+      // Option B: Online Payment -> Create Gateway Order on Server
+      setPaymentStepMessage('Initializing secure Razorpay payment order...');
       const paymentRes = await api.createPaymentOrder(createdOrder._id);
       if (!paymentRes.success) {
+        if (paymentRes.code === 'GATEWAY_UNCONFIGURED') {
+          throw new Error(
+            'Online payment gateway is currently unconfigured. Please select "Pay at Counter" or try again later.'
+          );
+        }
         throw new Error(paymentRes.error || 'Payment gateway initialization failed');
       }
 
-      // If Razorpay live SDK is available and configured
-      if (!paymentRes.isSimulated && (window as any).Razorpay) {
-        const options = {
-          key: paymentRes.keyId,
-          amount: paymentRes.amount * 100,
-          currency: paymentRes.currency,
-          name: 'QuickBite Campus Dining',
-          description: `Order #${createdOrder.orderNumber}`,
-          order_id: paymentRes.gatewayOrderId,
-          handler: async (response: any) => {
-            await api.verifyPayment({
-              orderId: createdOrder._id,
-              gatewayOrderId: response.razorpay_order_id,
-              gatewayPaymentId: response.razorpay_payment_id,
-              signature: response.razorpay_signature,
-            });
-            clearCart();
-            navigate(`/orders/${createdOrder._id}`);
-          },
-          prefill: {
-            name: user?.name,
-            email: user?.email,
-          },
-          theme: { color: '#0B132B' },
-        };
-        const rzp = new (window as any).Razorpay(options);
-        rzp.open();
-      } else {
-        // Fallback to Development Payment Simulator (verifies atomic transaction)
-        await api.simulatePayment(createdOrder._id);
+      // Live / Test Razorpay Checkout SDK Path
+      if (paymentRes.gateway === 'RAZORPAY' && !paymentRes.isSimulated) {
+        const sdkLoaded = await loadRazorpayCheckout();
+        if (!sdkLoaded || !(window as any).Razorpay) {
+          await api.markPaymentFailed(createdOrder._id, 'Unable to load Razorpay Checkout SDK in browser');
+          throw new Error('Could not load Razorpay Checkout SDK. Check network connection.');
+        }
+
+        await new Promise<void>((resolve, reject) => {
+          let settled = false;
+          const options = {
+            key: paymentRes.keyId,
+            amount: paymentRes.amountPaise,
+            currency: paymentRes.currency,
+            name: 'QuickBite Campus Dining',
+            description: `Order #${createdOrder.orderNumber}`,
+            order_id: paymentRes.gatewayOrderId,
+            handler: async (response: any) => {
+              settled = true;
+              try {
+                setPaymentStepMessage('Verifying cryptographic payment signature with server...');
+                const verifyRes = await api.verifyPayment({
+                  orderId: createdOrder._id,
+                  gatewayOrderId: response.razorpay_order_id,
+                  gatewayPaymentId: response.razorpay_payment_id,
+                  signature: response.razorpay_signature,
+                });
+                if (!verifyRes.success) {
+                  reject(new Error(verifyRes.error || 'Server payment verification failed'));
+                  return;
+                }
+                clearCart();
+                navigate(`/orders/${createdOrder._id}`);
+                resolve();
+              } catch (err) {
+                reject(err);
+              }
+            },
+            modal: {
+              ondismiss: async () => {
+                if (!settled) {
+                  await api.markPaymentFailed(createdOrder._id, 'Customer closed Razorpay checkout before completion');
+                  clearCart();
+                  navigate(`/orders/${createdOrder._id}`);
+                  resolve();
+                }
+              },
+            },
+            prefill: {
+              name: user?.name || '',
+              email: user?.email || '',
+              contact: user?.phone || '',
+            },
+            theme: { color: '#0B132B' },
+          };
+
+          const rzp = new (window as any).Razorpay(options);
+          rzp.on('payment.failed', async (resp: any) => {
+            settled = true;
+            const reason = resp?.error?.description || 'Razorpay payment declined';
+            await api.markPaymentFailed(createdOrder._id, reason);
+            reject(new Error(`Payment Failed: ${reason}`));
+          });
+          rzp.open();
+        });
+        return;
+      }
+
+      // Explicitly Gated Development Simulator Path (Disabled in Production)
+      if (paymentRes.isSimulated && paymentRes.simulatorAllowed) {
+        setPaymentStepMessage('Recording test transaction via Development Simulator...');
+        const simRes = await api.simulatePayment(createdOrder._id);
+        if (!simRes.success) {
+          throw new Error(simRes.error || 'Simulated payment recording failed');
+        }
         clearCart();
         navigate(`/orders/${createdOrder._id}`);
+        return;
       }
+
+      throw new Error('Payment gateway could not be completed. Please review your order in My Orders.');
     } catch (err: any) {
       setErrorMessage(err.message || 'Error completing checkout. Please try again.');
     } finally {
       setOrderProcessing(false);
+      setPaymentStepMessage(null);
     }
   };
 
@@ -128,7 +272,7 @@ export const CartPage: React.FC = () => {
           <Clock className="w-8 h-8" />
         </div>
         <h2 className="text-xl font-bold text-slate-800 mb-2">Your Dining Cart is Empty</h2>
-        <p className="text-sm text-slate-500 mb-6">Explore today's special campus meals and snacks.</p>
+        <p className="text-sm text-slate-500 mb-6">Explore today&apos;s campus meals and snacks.</p>
         <Link
           to="/"
           className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-midnight text-white text-sm font-semibold transition-colors"
@@ -141,7 +285,22 @@ export const CartPage: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
-      <h1 className="text-2xl font-extrabold text-brand-navy mb-8">Review Order & Pickup</h1>
+      <h1 className="text-2xl font-extrabold text-brand-navy mb-6">Review Order, Pickup & Payment</h1>
+
+      {isCanteenClosed && (
+        <div className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm flex items-start gap-2.5">
+          <Store className="w-5 h-5 flex-shrink-0 text-amber-600 mt-0.5" />
+          <div>
+            <strong className="block">Canteen Status: Closed</strong>
+            <span className="text-xs">
+              {canteenSettings?.closureMessage}{' '}
+              {canteenSettings?.allowScheduledWhenClosed
+                ? 'ASAP orders are paused, but you can reserve an upcoming Scheduled slot.'
+                : 'Ordering is temporarily paused.'}
+            </span>
+          </div>
+        </div>
+      )}
 
       {errorMessage && (
         <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-2">
@@ -151,30 +310,46 @@ export const CartPage: React.FC = () => {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Cart Items List */}
-        <div className="lg:col-span-2 space-y-4">
+        <div className="lg:col-span-2 space-y-5">
+          {/* Items */}
           <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
-            <h2 className="text-base font-bold text-slate-900 mb-4">Ordered Food Items ({items.length})</h2>
+            <h2 className="text-base font-bold text-slate-900 mb-4">
+              Ordered Food Items ({items.length})
+            </h2>
             <div className="divide-y divide-slate-100">
               {items.map((item) => {
-                const effectivePrice = item.menuItem.discountPercent > 0
-                  ? item.menuItem.price * (1 - item.menuItem.discountPercent / 100)
-                  : item.menuItem.price;
+                const effectivePrice =
+                  item.menuItem.discountPercent > 0
+                    ? Math.round(item.menuItem.price * (1 - item.menuItem.discountPercent / 100) * 100) /
+                      100
+                    : item.menuItem.price;
 
                 return (
-                  <div key={item.menuItem._id} className="py-4 flex items-center justify-between gap-4">
+                  <div
+                    key={item.menuItem._id}
+                    className="py-4 flex items-center justify-between gap-4"
+                  >
                     <img
-                      src={item.menuItem.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=150&q=80'}
+                      src={
+                        item.menuItem.image ||
+                        'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=150&q=80'
+                      }
                       alt={item.menuItem.name}
                       className="w-16 h-16 rounded-xl object-cover bg-slate-100 flex-shrink-0"
                     />
 
                     <div className="flex-1 min-w-0">
-                      <h4 className="font-semibold text-sm text-slate-900 truncate">{item.menuItem.name}</h4>
+                      <h4 className="font-semibold text-sm text-slate-900 truncate">
+                        {item.menuItem.name}
+                      </h4>
                       <p className="text-xs text-slate-500">₹{effectivePrice} each</p>
+                      {item.customization && (
+                        <p className="text-[11px] text-amber-600 italic truncate">
+                          Note: {item.customization}
+                        </p>
+                      )}
                     </div>
 
-                    {/* Quantity Stepper */}
                     <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg p-1">
                       <button
                         onClick={() => updateQuantity(item.menuItem._id, item.quantity - 1)}
@@ -207,17 +382,23 @@ export const CartPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Mandatory Pickup Preferences */}
+          {/* Pickup Slot Preferences */}
           <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
-            <h2 className="text-base font-bold text-slate-900 mb-2">Pickup & Collection Preferences</h2>
-            <p className="text-xs text-slate-500 mb-4">Choose how and when you wish to collect your food at the canteen.</p>
+            <h2 className="text-base font-bold text-slate-900 mb-2">
+              Pickup & Collection Preferences
+            </h2>
+            <p className="text-xs text-slate-500 mb-4">
+              Choose how and when you wish to collect your food at the canteen counter.
+            </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
               <label
-                className={`p-4 rounded-xl border cursor-pointer transition-all flex flex-col justify-between ${
-                  pickupPreference === 'ASAP'
-                    ? 'border-brand-navy bg-brand-navy/5 ring-2 ring-brand-navy'
-                    : 'border-slate-200 hover:border-slate-300'
+                className={`p-4 rounded-xl border transition-all flex flex-col justify-between ${
+                  asapBlocked
+                    ? 'opacity-50 cursor-not-allowed bg-slate-50 border-slate-200'
+                    : pickupPreference === 'ASAP'
+                    ? 'border-brand-navy bg-brand-navy/5 ring-2 ring-brand-navy cursor-pointer'
+                    : 'border-slate-200 hover:border-slate-300 cursor-pointer'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
@@ -226,19 +407,26 @@ export const CartPage: React.FC = () => {
                     type="radio"
                     name="pickupPreference"
                     value="ASAP"
+                    disabled={asapBlocked}
                     checked={pickupPreference === 'ASAP'}
                     onChange={() => setPickupPreference('ASAP')}
                     className="accent-brand-navy"
                   />
                 </div>
-                <p className="text-xs text-slate-500">Prepared immediately upon queue prioritization (~10-15 mins).</p>
+                <p className="text-xs text-slate-500">
+                  {asapBlocked
+                    ? 'Unavailable while canteen is closed'
+                    : 'Prepared immediately upon queue prioritization.'}
+                </p>
               </label>
 
               <label
-                className={`p-4 rounded-xl border cursor-pointer transition-all flex flex-col justify-between ${
-                  pickupPreference === 'SCHEDULED'
-                    ? 'border-brand-navy bg-brand-navy/5 ring-2 ring-brand-navy'
-                    : 'border-slate-200 hover:border-slate-300'
+                className={`p-4 rounded-xl border transition-all flex flex-col justify-between ${
+                  scheduledBlocked
+                    ? 'opacity-50 cursor-not-allowed bg-slate-50 border-slate-200'
+                    : pickupPreference === 'SCHEDULED'
+                    ? 'border-brand-navy bg-brand-navy/5 ring-2 ring-brand-navy cursor-pointer'
+                    : 'border-slate-200 hover:border-slate-300 cursor-pointer'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
@@ -247,36 +435,40 @@ export const CartPage: React.FC = () => {
                     type="radio"
                     name="pickupPreference"
                     value="SCHEDULED"
+                    disabled={scheduledBlocked}
                     checked={pickupPreference === 'SCHEDULED'}
                     onChange={() => setPickupPreference('SCHEDULED')}
                     className="accent-brand-navy"
                   />
                 </div>
-                <p className="text-xs text-slate-500">Select an available 15-minute slot based on kitchen capacity.</p>
+                <p className="text-xs text-slate-500">
+                  Select an upcoming capacity-protected pickup window.
+                </p>
               </label>
             </div>
 
-            {/* Pickup Slots Selector */}
             {pickupPreference === 'SCHEDULED' && (
               <div className="mt-4 pt-4 border-t border-slate-100">
                 <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                  Available Slots Today
+                  Live Pickup Slots Today
                 </h3>
                 {loadingSlots ? (
                   <p className="text-xs text-slate-500">Loading capacity slots...</p>
                 ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto p-1">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-52 overflow-y-auto p-1">
                     {pickupSlots.map((slot) => {
-                      const isFull = slot.status === 'FULL';
+                      const isFull = slot.status === 'FULL' || (slot.remainingCapacity ?? slot.maxCapacity - slot.reservedCount) <= 0;
+                      const isDisabled = isFull || Boolean(slot.isExpired);
                       const isSelected = selectedSlotId === slot._id;
 
                       return (
                         <button
                           key={slot._id}
-                          disabled={isFull}
+                          type="button"
+                          disabled={isDisabled}
                           onClick={() => setSelectedSlotId(slot._id)}
                           className={`p-2.5 rounded-lg border text-left transition-all ${
-                            isFull
+                            isDisabled
                               ? 'bg-slate-100 border-slate-200 opacity-50 cursor-not-allowed'
                               : isSelected
                               ? 'border-brand-navy bg-brand-navy text-white shadow-sm'
@@ -288,18 +480,20 @@ export const CartPage: React.FC = () => {
                             className={`text-[10px] font-medium ${
                               isSelected
                                 ? 'text-brand-lime'
-                                : slot.status === 'LIMITED'
-                                ? 'text-amber-600'
+                                : slot.isExpired
+                                ? 'text-slate-400'
                                 : isFull
                                 ? 'text-red-500'
+                                : slot.status === 'LIMITED'
+                                ? 'text-amber-600'
                                 : 'text-emerald-600'
                             }`}
                           >
-                            {slot.status === 'FULL'
+                            {slot.isExpired
+                              ? 'Expired'
+                              : isFull
                               ? 'Full'
-                              : slot.status === 'LIMITED'
-                              ? `Limited (${slot.maxCapacity - slot.reservedCount} left)`
-                              : 'Available'}
+                              : `${slot.maxCapacity - slot.reservedCount}/${slot.maxCapacity} left`}
                           </div>
                         </button>
                       );
@@ -309,9 +503,65 @@ export const CartPage: React.FC = () => {
               </div>
             )}
           </div>
+
+          {/* Payment Method Selection */}
+          <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
+            <h2 className="text-base font-bold text-slate-900 mb-3">Payment Method</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label
+                className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                  paymentChoice === 'ONLINE'
+                    ? 'border-brand-navy bg-brand-navy/5 ring-2 ring-brand-navy'
+                    : 'border-slate-200 hover:border-slate-300'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-1">
+                  <span className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                    <CreditCard className="w-4 h-4 text-brand-emerald" /> Online Payment
+                  </span>
+                  <input
+                    type="radio"
+                    name="paymentChoice"
+                    checked={paymentChoice === 'ONLINE'}
+                    onChange={() => setPaymentChoice('ONLINE')}
+                    className="accent-brand-navy"
+                  />
+                </div>
+                <p className="text-xs text-slate-500">
+                  {devSimUiAllowed
+                    ? 'Razorpay Checkout (or Dev Test Simulator if gateway keys not configured).'
+                    : 'Secure UPI / Cards / NetBanking via Razorpay.'}
+                </p>
+              </label>
+
+              <label
+                className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                  paymentChoice === 'COUNTER'
+                    ? 'border-brand-navy bg-brand-navy/5 ring-2 ring-brand-navy'
+                    : 'border-slate-200 hover:border-slate-300'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-1">
+                  <span className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                    <Banknote className="w-4 h-4 text-amber-600" /> Pay at Counter
+                  </span>
+                  <input
+                    type="radio"
+                    name="paymentChoice"
+                    checked={paymentChoice === 'COUNTER'}
+                    onChange={() => setPaymentChoice('COUNTER')}
+                    className="accent-brand-navy"
+                  />
+                </div>
+                <p className="text-xs text-slate-500">
+                  Pay via cash or UPI QR directly at the canteen pickup desk.
+                </p>
+              </label>
+            </div>
+          </div>
         </div>
 
-        {/* Pricing Summary & Checkout Button */}
+        {/* Summary */}
         <div className="lg:col-span-1">
           <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm sticky top-24">
             <h2 className="text-base font-bold text-slate-900 mb-4">Payment Summary</h2>
@@ -331,25 +581,37 @@ export const CartPage: React.FC = () => {
               </div>
             </div>
 
+            {paymentStepMessage && (
+              <div className="mb-3 p-3 rounded-xl bg-blue-50 text-blue-800 text-xs font-medium">
+                {paymentStepMessage}
+              </div>
+            )}
+
             <button
               onClick={handleCheckout}
-              disabled={orderProcessing}
+              disabled={orderProcessing || (asapBlocked && pickupPreference === 'ASAP') || scheduledBlocked}
               className="w-full py-3.5 px-4 rounded-xl bg-brand-navy hover:bg-brand-midnight text-white font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-md active:scale-98 disabled:opacity-50"
             >
               {orderProcessing ? (
                 'Processing Order...'
               ) : (
                 <>
-                  Proceed to Payment <ArrowRight className="w-4 h-4" />
+                  {paymentChoice === 'COUNTER' ? 'Confirm Counter Order' : 'Proceed to Payment'}{' '}
+                  <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
 
-            <div className="mt-4 pt-4 border-t border-slate-100 text-center">
+            <div className="mt-4 pt-4 border-t border-slate-100 text-center space-y-1">
               <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 font-medium">
                 <ShieldCheck className="w-4 h-4 text-brand-emerald" />
-                Razorpay Test / Verified Dev Simulator
+                Server-Verified Pricing & Capacity
               </span>
+              {devSimUiAllowed && (
+                <div className="text-[11px] text-amber-600 flex items-center justify-center gap-1">
+                  <FlaskConical className="w-3 h-3" /> Dev Simulator Fallback Active (Non-Prod)
+                </div>
+              )}
             </div>
           </div>
         </div>

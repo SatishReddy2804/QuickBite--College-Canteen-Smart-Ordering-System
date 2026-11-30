@@ -10,7 +10,9 @@ export interface IUser extends Document {
   phone?: string;
   dietaryPreferences: string[];
   favoriteCategories: mongoose.Types.ObjectId[];
+  favoriteMenuItems: mongoose.Types.ObjectId[];
   accountStatus: 'ACTIVE' | 'SUSPENDED';
+  lastLoginAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -26,7 +28,9 @@ const UserSchema = new Schema<IUser>(
     phone: { type: String, trim: true },
     dietaryPreferences: [{ type: String, default: [] }],
     favoriteCategories: [{ type: Schema.Types.ObjectId, ref: 'Category', default: [] }],
+    favoriteMenuItems: [{ type: Schema.Types.ObjectId, ref: 'MenuItem', default: [] }],
     accountStatus: { type: String, enum: ['ACTIVE', 'SUSPENDED'], default: 'ACTIVE' },
+    lastLoginAt: { type: Date },
   },
   { timestamps: true }
 );

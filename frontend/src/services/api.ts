@@ -1,281 +1,249 @@
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+export const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
-const getHeaders = (token?: string | null) => {
+const getHeaders = (token?: string | null, extra?: Record<string, string>) => {
   const authToken = token || localStorage.getItem('quickbite_token');
   return {
     'Content-Type': 'application/json',
     ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+    ...(extra || {}),
   };
+};
+
+let refreshPromise: Promise<string | null> | null = null;
+
+const tryRefreshToken = async (): Promise<string | null> => {
+  const rt = localStorage.getItem('quickbite_refresh_token');
+  if (!rt) return null;
+
+  if (refreshPromise) return refreshPromise;
+  refreshPromise = (async () => {
+    try {
+      const res = await fetch(`${API_BASE}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken: rt }),
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data.success && data.token) {
+        localStorage.setItem('quickbite_token', data.token);
+        if (data.refreshToken) {
+          localStorage.setItem('quickbite_refresh_token', data.refreshToken);
+        }
+        return data.token as string;
+      }
+      return null;
+    } catch {
+      return null;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+
+  return refreshPromise;
+};
+
+const apiFetch = async (path: string, init: RequestInit = {}, extraHeaders?: Record<string, string>): Promise<any> => {
+  let res = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    headers: getHeaders(undefined, extraHeaders),
+  });
+
+  if (res.status === 401 && !path.startsWith('/auth/login') && !path.startsWith('/auth/refresh')) {
+    const nextToken = await tryRefreshToken();
+    if (nextToken) {
+      res = await fetch(`${API_BASE}${path}`, {
+        ...init,
+        headers: getHeaders(nextToken, extraHeaders),
+      });
+    }
+  }
+
+  return res.json();
 };
 
 export const api = {
   // Auth
-  register: async (data: any) => {
-    const res = await fetch(`${API_BASE}/auth/register`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify(data),
-    });
-    return res.json();
-  },
+  register: async (data: any) =>
+    apiFetch('/auth/register', { method: 'POST', body: JSON.stringify(data) }),
 
-  login: async (data: any) => {
-    const res = await fetch(`${API_BASE}/auth/login`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify(data),
-    });
-    return res.json();
-  },
+  login: async (data: any) =>
+    apiFetch('/auth/login', { method: 'POST', body: JSON.stringify(data) }),
 
-  getMe: async () => {
-    const res = await fetch(`${API_BASE}/auth/me`, {
-      headers: getHeaders(),
-    });
-    return res.json();
-  },
+  getMe: async () => apiFetch('/auth/me'),
+
+  logout: async (refreshToken?: string | null) =>
+    apiFetch('/auth/logout', { method: 'POST', body: JSON.stringify({ refreshToken }) }),
+
+  getFavorites: async () => apiFetch('/auth/favorites'),
+
+  toggleFavorite: async (menuItemId: string) =>
+    apiFetch(`/auth/favorites/${menuItemId}`, { method: 'POST' }),
+
+  // Canteen Operating Status
+  getCanteenStatus: async () => apiFetch('/settings/canteen'),
+
+  updateCanteenStatus: async (data: any) =>
+    apiFetch('/settings/canteen', { method: 'PUT', body: JSON.stringify(data) }),
 
   // Menu
   getMenuItems: async (params?: Record<string, string>) => {
-    const query = new URLSearchParams(params).toString();
-    const res = await fetch(`${API_BASE}/menu${query ? `?${query}` : ''}`, {
-      headers: getHeaders(),
-    });
-    return res.json();
+    const query = params ? new URLSearchParams(params).toString() : '';
+    return apiFetch(`/menu${query ? `?${query}` : ''}`);
   },
 
-  getCategories: async () => {
-    const res = await fetch(`${API_BASE}/menu/categories`, {
-      headers: getHeaders(),
-    });
-    return res.json();
-  },
+  getCategories: async () => apiFetch('/menu/categories'),
 
-  createMenuItem: async (data: any) => {
-    const res = await fetch(`${API_BASE}/menu`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify(data),
-    });
-    return res.json();
-  },
+  createMenuItem: async (data: any) =>
+    apiFetch('/menu', { method: 'POST', body: JSON.stringify(data) }),
 
-  updateMenuItem: async (id: string, data: any) => {
-    const res = await fetch(`${API_BASE}/menu/${id}`, {
-      method: 'PUT',
-      headers: getHeaders(),
-      body: JSON.stringify(data),
-    });
-    return res.json();
-  },
+  updateMenuItem: async (id: string, data: any) =>
+    apiFetch(`/menu/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 
-  updateAvailability: async (id: string, data: { isAvailable?: boolean; isSoldOut?: boolean }) => {
-    const res = await fetch(`${API_BASE}/menu/${id}/availability`, {
-      method: 'PATCH',
-      headers: getHeaders(),
-      body: JSON.stringify(data),
-    });
-    return res.json();
-  },
+  updateAvailability: async (id: string, data: { isAvailable?: boolean; isSoldOut?: boolean }) =>
+    apiFetch(`/menu/${id}/availability`, { method: 'PATCH', body: JSON.stringify(data) }),
 
-  deleteMenuItem: async (id: string) => {
-    const res = await fetch(`${API_BASE}/menu/${id}`, {
-      method: 'DELETE',
-      headers: getHeaders(),
-    });
-    return res.json();
-  },
+  deleteMenuItem: async (id: string) =>
+    apiFetch(`/menu/${id}`, { method: 'DELETE' }),
 
   // Orders
-  createOrder: async (data: any) => {
-    const res = await fetch(`${API_BASE}/orders`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify(data),
-    });
-    return res.json();
-  },
+  createOrder: async (data: any, idempotencyKey?: string) =>
+    apiFetch(
+      '/orders',
+      { method: 'POST', body: JSON.stringify({ ...data, idempotencyKey }) },
+      idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined
+    ),
 
-  getMyOrders: async () => {
-    const res = await fetch(`${API_BASE}/orders/my`, {
-      headers: getHeaders(),
-    });
-    return res.json();
-  },
+  getMyOrders: async () => apiFetch('/orders/my'),
 
-  getOrderById: async (id: string) => {
-    const res = await fetch(`${API_BASE}/orders/${id}`, {
-      headers: getHeaders(),
-    });
-    return res.json();
-  },
+  getOrderById: async (id: string) => apiFetch(`/orders/${id}`),
+
+  cancelOrder: async (id: string, reason?: string) =>
+    apiFetch(`/orders/${id}/cancel`, { method: 'POST', body: JSON.stringify({ reason }) }),
 
   getOwnerOrders: async (params?: Record<string, string>) => {
-    const query = new URLSearchParams(params).toString();
-    const res = await fetch(`${API_BASE}/orders/owner/all${query ? `?${query}` : ''}`, {
-      headers: getHeaders(),
-    });
-    return res.json();
+    const query = params ? new URLSearchParams(params).toString() : '';
+    return apiFetch(`/orders/owner/all${query ? `?${query}` : ''}`);
   },
 
-  updateOrderStatus: async (id: string, status: string) => {
-    const res = await fetch(`${API_BASE}/orders/${id}/status`, {
-      method: 'PATCH',
-      headers: getHeaders(),
-      body: JSON.stringify({ status }),
-    });
-    return res.json();
-  },
+  updateOrderStatus: async (id: string, status: string, note?: string) =>
+    apiFetch(`/orders/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status, note }) }),
 
-  verifyPickupQR: async (data: { qrToken?: string; token?: string }) => {
-    const res = await fetch(`${API_BASE}/orders/verify-pickup`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify(data),
-    });
-    return res.json();
-  },
+  verifyPickupQR: async (data: { qrToken?: string; token?: string }) =>
+    apiFetch('/orders/verify-pickup', { method: 'POST', body: JSON.stringify(data) }),
 
   // Pickup Slots
-  getPickupSlots: async (date?: string) => {
-    const res = await fetch(`${API_BASE}/pickup/slots${date ? `?date=${date}` : ''}`, {
-      headers: getHeaders(),
-    });
-    return res.json();
-  },
+  getPickupSlots: async (date?: string) =>
+    apiFetch(`/pickup/slots${date ? `?date=${date}` : ''}`),
 
   // Payments
-  createPaymentOrder: async (orderId: string) => {
-    const res = await fetch(`${API_BASE}/payments/create-order`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify({ orderId }),
-    });
-    return res.json();
+  createPaymentOrder: async (orderId: string) =>
+    apiFetch('/payments/create-order', { method: 'POST', body: JSON.stringify({ orderId }) }),
+
+  verifyPayment: async (data: any) =>
+    apiFetch('/payments/verify', { method: 'POST', body: JSON.stringify(data) }),
+
+  markPaymentFailed: async (orderId: string, reason: string) =>
+    apiFetch('/payments/mark-failed', { method: 'POST', body: JSON.stringify({ orderId, reason }) }),
+
+  payAtCounter: async (orderId: string) =>
+    apiFetch('/payments/pay-at-counter', { method: 'POST', body: JSON.stringify({ orderId }) }),
+
+  simulatePayment: async (orderId: string) =>
+    apiFetch('/payments/simulate-success', { method: 'POST', body: JSON.stringify({ orderId }) }),
+
+  getOwnerPayments: async (params?: Record<string, string>) => {
+    const query = params ? new URLSearchParams(params).toString() : '';
+    return apiFetch(`/payments/owner/list${query ? `?${query}` : ''}`);
   },
 
-  verifyPayment: async (data: any) => {
-    const res = await fetch(`${API_BASE}/payments/verify`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify(data),
-    });
-    return res.json();
-  },
-
-  simulatePayment: async (orderId: string) => {
-    const res = await fetch(`${API_BASE}/payments/simulate-success`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify({ orderId }),
-    });
-    return res.json();
-  },
+  initiateRefund: async (paymentId: string, reason?: string) =>
+    apiFetch(`/payments/${paymentId}/refund`, { method: 'POST', body: JSON.stringify({ reason }) }),
 
   // Kitchen & Queue
-  getKdsFeed: async () => {
-    const res = await fetch(`${API_BASE}/kitchen/kds`, {
-      headers: getHeaders(),
-    });
-    return res.json();
-  },
+  getKdsFeed: async () => apiFetch('/kitchen/kds'),
 
-  getIntelligentQueue: async () => {
-    const res = await fetch(`${API_BASE}/kitchen/queue`, {
-      headers: getHeaders(),
-    });
-    return res.json();
-  },
+  getIntelligentQueue: async () => apiFetch('/kitchen/queue'),
+
+  overrideQueuePriority: async (orderId: string, priorityScore: number, reason: string) =>
+    apiFetch(`/kitchen/queue/${orderId}/override`, {
+      method: 'PATCH',
+      body: JSON.stringify({ priorityScore, reason }),
+    }),
 
   // Inventory & Recipes
-  getInventory: async () => {
-    const res = await fetch(`${API_BASE}/inventory`, {
-      headers: getHeaders(),
-    });
-    return res.json();
+  getInventory: async () => apiFetch('/inventory'),
+
+  createInventory: async (data: any) =>
+    apiFetch('/inventory', { method: 'POST', body: JSON.stringify(data) }),
+
+  updateInventory: async (id: string, data: any) =>
+    apiFetch(`/inventory/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+
+  getInventoryMovements: async (params?: Record<string, string>) => {
+    const query = params ? new URLSearchParams(params).toString() : '';
+    return apiFetch(`/inventory/movements${query ? `?${query}` : ''}`);
   },
 
-  createInventory: async (data: any) => {
-    const res = await fetch(`${API_BASE}/inventory`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify(data),
-    });
-    return res.json();
+  getReorderSuggestions: async () => apiFetch('/inventory/reorder-suggestions'),
+
+  getRecipes: async () => apiFetch('/inventory/recipes'),
+
+  saveRecipe: async (data: {
+    menuItemId: string;
+    ingredients: Array<{ ingredientId: string; requiredQty: number }>;
+  }) => apiFetch('/inventory/recipes', { method: 'POST', body: JSON.stringify(data) }),
+
+  getWasteRecords: async () => apiFetch('/inventory/waste'),
+
+  logWasteRecord: async (data: any) =>
+    apiFetch('/inventory/waste', { method: 'POST', body: JSON.stringify(data) }),
+
+  // Reviews
+  getRatingsSummary: async () => apiFetch('/reviews/summary'),
+
+  getMenuReviews: async (menuItemId: string) => apiFetch(`/reviews/menu/${menuItemId}`),
+
+  submitReview: async (data: { orderId: string; menuItemId: string; rating: number; comment?: string }) =>
+    apiFetch('/reviews', { method: 'POST', body: JSON.stringify(data) }),
+
+  // Intelligence, Analytics & Audit
+  getOverview: async () => apiFetch('/analytics/overview'),
+
+  getRecommendations: async () => apiFetch('/analytics/recommendations'),
+
+  getPlanner: async () => apiFetch('/analytics/planner'),
+
+  updatePlannerAction: async (data: {
+    menuItemId: string;
+    mealPeriod: 'BREAKFAST' | 'LUNCH' | 'SNACKS' | 'EVENING';
+    action: 'APPROVED' | 'MODIFIED' | 'REJECTED' | 'PREPARED';
+    actualPreparedQty?: number;
+    ownerNotes?: string;
+  }) => apiFetch('/analytics/planner/action', { method: 'POST', body: JSON.stringify(data) }),
+
+  getForecasting: async () => apiFetch('/analytics/forecasting'),
+
+  getProfitability: async () => apiFetch('/analytics/profitability'),
+
+  getSalesReports: async (params?: Record<string, string>) => {
+    const query = params ? new URLSearchParams(params).toString() : '';
+    return apiFetch(`/analytics/reports/sales${query ? `?${query}` : ''}`);
   },
 
-  updateInventory: async (id: string, data: any) => {
-    const res = await fetch(`${API_BASE}/inventory/${id}`, {
-      method: 'PUT',
+  downloadSalesCsv: async (startDate?: string, endDate?: string) => {
+    const params = new URLSearchParams({ format: 'csv' });
+    if (startDate) params.set('startDate', startDate);
+    if (endDate) params.set('endDate', endDate);
+    const res = await fetch(`${API_BASE}/analytics/reports/sales?${params.toString()}`, {
       headers: getHeaders(),
-      body: JSON.stringify(data),
     });
-    return res.json();
+    if (!res.ok) throw new Error('Failed to export CSV');
+    return res.text();
   },
 
-  getRecipes: async () => {
-    const res = await fetch(`${API_BASE}/inventory/recipes`, {
-      headers: getHeaders(),
-    });
-    return res.json();
-  },
-
-  getWasteRecords: async () => {
-    const res = await fetch(`${API_BASE}/inventory/waste`, {
-      headers: getHeaders(),
-    });
-    return res.json();
-  },
-
-  logWasteRecord: async (data: any) => {
-    const res = await fetch(`${API_BASE}/inventory/waste`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify(data),
-    });
-    return res.json();
-  },
-
-  // Intelligence & Analytics
-  getOverview: async () => {
-    const res = await fetch(`${API_BASE}/analytics/overview`, {
-      headers: getHeaders(),
-    });
-    return res.json();
-  },
-
-  getRecommendations: async () => {
-    const res = await fetch(`${API_BASE}/analytics/recommendations`, {
-      headers: getHeaders(),
-    });
-    return res.json();
-  },
-
-  getPlanner: async () => {
-    const res = await fetch(`${API_BASE}/analytics/planner`, {
-      headers: getHeaders(),
-    });
-    return res.json();
-  },
-
-  getForecasting: async () => {
-    const res = await fetch(`${API_BASE}/analytics/forecasting`, {
-      headers: getHeaders(),
-    });
-    return res.json();
-  },
-
-  getProfitability: async () => {
-    const res = await fetch(`${API_BASE}/analytics/profitability`, {
-      headers: getHeaders(),
-    });
-    return res.json();
-  },
-
-  getSalesReports: async () => {
-    const res = await fetch(`${API_BASE}/analytics/reports/sales`, {
-      headers: getHeaders(),
-    });
-    return res.json();
+  getAuditLogs: async (params?: Record<string, string>) => {
+    const query = params ? new URLSearchParams(params).toString() : '';
+    return apiFetch(`/analytics/audit-logs${query ? `?${query}` : ''}`);
   },
 };

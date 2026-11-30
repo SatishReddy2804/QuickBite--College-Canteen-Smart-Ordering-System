@@ -7,7 +7,7 @@ interface AuthContextType {
   token: string | null;
   isAuthenticated: boolean;
   isOwner: boolean;
-  login: (token: string, user: User) => void;
+  login: (token: string, user: User, refreshToken?: string) => void;
   logout: () => void;
   refreshUser: () => Promise<void>;
   loading: boolean;
@@ -25,15 +25,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
   const [loading, setLoading] = useState<boolean>(true);
 
-  const login = (newToken: string, newUser: User) => {
+  const login = (newToken: string, newUser: User, newRefreshToken?: string) => {
     localStorage.setItem('quickbite_token', newToken);
+    if (newRefreshToken) {
+      localStorage.setItem('quickbite_refresh_token', newRefreshToken);
+    }
     localStorage.setItem('quickbite_user', JSON.stringify(newUser));
     setToken(newToken);
     setUser(newUser);
   };
 
   const logout = () => {
+    const rt = localStorage.getItem('quickbite_refresh_token');
+    if (token || rt) {
+      api.logout(rt).catch(() => {});
+    }
     localStorage.removeItem('quickbite_token');
+    localStorage.removeItem('quickbite_refresh_token');
     localStorage.removeItem('quickbite_user');
     setToken(null);
     setUser(null);
@@ -49,6 +57,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (res.success && res.user) {
         setUser(res.user);
         localStorage.setItem('quickbite_user', JSON.stringify(res.user));
+      } else if (res.error) {
+        logout();
       }
     } catch {
       logout();

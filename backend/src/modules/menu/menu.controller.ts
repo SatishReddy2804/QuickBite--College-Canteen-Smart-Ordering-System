@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { MenuItem } from '../../models/MenuItem.js';
 import { Category } from '../../models/Category.js';
 import { socketEvents } from '../../sockets/index.js';
+import { recordAudit } from '../../services/audit.js';
 
 const menuItemSchema = z.object({
   name: z.string().min(2, 'Item name must be at least 2 characters'),
@@ -23,18 +24,10 @@ export const getMenuItems = async (req: Request, res: Response) => {
 
   const filter: any = { isArchived: false };
 
-  if (category) {
-    filter.category = category;
-  }
-  if (dietary && dietary !== 'ALL') {
-    filter.dietary = dietary;
-  }
-  if (isSpecial === 'true') {
-    filter.isSpecialToday = true;
-  }
-  if (includeSoldOut !== 'true') {
-    filter.isAvailable = true;
-  }
+  if (category) filter.category = category;
+  if (dietary && dietary !== 'ALL') filter.dietary = dietary;
+  if (isSpecial === 'true') filter.isSpecialToday = true;
+  if (includeSoldOut !== 'true') filter.isAvailable = true;
   if (search && typeof search === 'string') {
     filter.name = { $regex: search, $options: 'i' };
   }
@@ -73,11 +66,22 @@ export const createMenuItem = async (req: Request, res: Response) => {
   const populated = await MenuItem.findById(item._id).populate('category', 'name slug icon mealPeriod');
   socketEvents.menuItemCreated(populated);
 
+  await recordAudit({
+    actorId: req.user?.userId,
+    actorRole: 'OWNER',
+    action: 'MENU_ITEM_CREATED',
+    entity: 'MenuItem',
+    entityId: item._id.toString(),
+    details: { name: item.name, price: item.price, variableCost: item.variableCost },
+    req,
+  });
+
   res.status(201).json({ success: true, message: 'Item created and broadcasted', item: populated });
 };
 
 export const updateMenuItem = async (req: Request, res: Response) => {
   const data = menuItemSchema.partial().parse(req.body);
+  const previous = await MenuItem.findById(req.params.id).select('name price variableCost').lean();
 
   const item = await MenuItem.findByIdAndUpdate(
     req.params.id,
@@ -90,6 +94,19 @@ export const updateMenuItem = async (req: Request, res: Response) => {
   }
 
   socketEvents.menuItemUpdated(item);
+
+  await recordAudit({
+    actorId: req.user?.userId,
+    actorRole: 'OWNER',
+    action: previous && data.price !== undefined && previous.price !== data.price
+      ? 'MENU_PRICE_UPDATED'
+      : 'MENU_ITEM_UPDATED',
+    entity: 'MenuItem',
+    entityId: item._id.toString(),
+    details: { name: item.name, previousPrice: previous?.price, newPrice: item.price, changes: Object.keys(data) },
+    req,
+  });
+
   res.json({ success: true, message: 'Item updated and broadcasted', item });
 };
 
@@ -116,6 +133,16 @@ export const updateAvailability = async (req: Request, res: Response) => {
     isSoldOut: item.isSoldOut,
   });
 
+  await recordAudit({
+    actorId: req.user?.userId,
+    actorRole: 'OWNER',
+    action: 'MENU_AVAILABILITY_CHANGED',
+    entity: 'MenuItem',
+    entityId: item._id.toString(),
+    details: { name: item.name, isAvailable: item.isAvailable, isSoldOut: item.isSoldOut },
+    req,
+  });
+
   res.json({ success: true, item });
 };
 
@@ -131,6 +158,17 @@ export const deleteMenuItem = async (req: Request, res: Response) => {
   }
 
   socketEvents.menuItemDeleted(item._id.toString());
+
+  await recordAudit({
+    actorId: req.user?.userId,
+    actorRole: 'OWNER',
+    action: 'MENU_ITEM_ARCHIVED',
+    entity: 'MenuItem',
+    entityId: item._id.toString(),
+    details: { name: item.name },
+    req,
+  });
+
   res.json({ success: true, message: 'Item archived and removed from active menu' });
 };
 

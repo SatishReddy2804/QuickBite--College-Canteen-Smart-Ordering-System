@@ -30,6 +30,10 @@ import { AiPlannerPage } from './pages/owner/AiPlannerPage.js';
 import { ForecastingPage } from './pages/owner/ForecastingPage.js';
 import { ProfitabilityPage } from './pages/owner/ProfitabilityPage.js';
 import { FoodWastePage } from './pages/owner/FoodWastePage.js';
+import { PaymentsPage } from './pages/owner/PaymentsPage.js';
+import { AuditLogsPage } from './pages/owner/AuditLogsPage.js';
+import { SettingsPage } from './pages/owner/SettingsPage.js';
+import { SalesReportsPage } from './pages/owner/SalesReportsPage.js';
 
 // Customer Layout wrapper with Navbar & Footer
 const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -115,6 +119,10 @@ export function App() {
                 <Route path="forecasting" element={<ForecastingPage />} />
                 <Route path="profitability" element={<ProfitabilityPage />} />
                 <Route path="waste" element={<FoodWastePage />} />
+                <Route path="payments" element={<PaymentsPage />} />
+                <Route path="audit-logs" element={<AuditLogsPage />} />
+                <Route path="settings" element={<SettingsPage />} />
+                <Route path="sales-reports" element={<SalesReportsPage />} />
               </Route>
 
               {/* Catch-all fallback */}

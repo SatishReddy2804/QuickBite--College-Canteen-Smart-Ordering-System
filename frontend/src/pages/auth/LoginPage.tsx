@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { Utensils, Shield, User, Lock, ArrowRight, AlertCircle, Sparkles } from 'lucide-react';
+import { Utensils, Shield, User, ArrowRight, AlertCircle, Sparkles } from 'lucide-react';
 import { api } from '../../services/api.js';
 import { useAuth } from '../../contexts/AuthContext.js';
 
@@ -15,7 +15,12 @@ export const LoginPage: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const redirectPath = new URLSearchParams(location.search).get('redirect') || (activeTab === 'OWNER' ? '/owner/dashboard' : '/');
+  const showDemoHelper =
+    import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEV_PAYMENT_SIMULATOR === 'true';
+
+  const redirectPath =
+    new URLSearchParams(location.search).get('redirect') ||
+    (activeTab === 'OWNER' ? '/owner/dashboard' : '/');
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,7 +34,7 @@ export const LoginPage: React.FC = () => {
       setError(null);
       const res = await api.login({ email, password });
       if (res.success && res.token && res.user) {
-        login(res.token, res.user);
+        login(res.token, res.user, res.refreshToken);
         if (res.user.role === 'OWNER') {
           navigate('/owner/dashboard');
         } else {
@@ -76,7 +81,6 @@ export const LoginPage: React.FC = () => {
 
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md px-4">
         <div className="bg-white py-8 px-6 shadow-sm border border-slate-100 rounded-3xl sm:px-10">
-          {/* Portal Switcher Tabs */}
           <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-2xl mb-6 text-xs font-bold">
             <button
               type="button"
@@ -153,39 +157,41 @@ export const LoginPage: React.FC = () => {
                 'Authenticating...'
               ) : (
                 <>
-                  Enter {activeTab === 'OWNER' ? 'Owner Portal' : 'Customer Portal'} <ArrowRight className="w-4 h-4" />
+                  Enter {activeTab === 'OWNER' ? 'Owner Portal' : 'Customer Portal'}{' '}
+                  <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
           </form>
 
-          {/* Quick Demo Fill Buttons */}
-          <div className="mt-6 pt-5 border-t border-slate-100">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2 text-center">
-              One-Click Demo Credentials
-            </span>
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <button
-                type="button"
-                onClick={() => fillDemoCredentials('CUSTOMER')}
-                className="py-1.5 px-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold flex items-center justify-center gap-1"
-              >
-                <Sparkles className="w-3 h-3 text-amber-500" /> Student Demo
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemoCredentials('OWNER')}
-                className="py-1.5 px-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold flex items-center justify-center gap-1"
-              >
-                <Shield className="w-3 h-3 text-brand-lime" /> Owner Demo
-              </button>
+          {showDemoHelper && (
+            <div className="mt-6 pt-5 border-t border-slate-100">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2 text-center">
+                Local Development Demo Credentials
+              </span>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => fillDemoCredentials('CUSTOMER')}
+                  className="py-1.5 px-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold flex items-center justify-center gap-1"
+                >
+                  <Sparkles className="w-3 h-3 text-amber-500" /> Student Demo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => fillDemoCredentials('OWNER')}
+                  className="py-1.5 px-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold flex items-center justify-center gap-1"
+                >
+                  <Shield className="w-3 h-3 text-brand-lime" /> Owner Demo
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="mt-6 text-center text-xs text-slate-500">
             {activeTab === 'CUSTOMER' ? (
               <p>
-                Don't have an account?{' '}
+                Don&apos;t have an account?{' '}
                 <Link to="/register" className="font-bold text-brand-navy hover:underline">
                   Sign up
                 </Link>

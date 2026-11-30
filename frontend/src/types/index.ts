@@ -7,6 +7,7 @@ export interface User {
   department?: string;
   phone?: string;
   dietaryPreferences?: string[];
+  favoriteMenuItems?: string[];
 }
 
 export interface Category {
@@ -48,10 +49,20 @@ export interface OrderItem {
   menuItemId: string;
   name: string;
   unitPrice: number;
+  variableCostSnapshot?: number;
   quantity: number;
   itemSubtotal: number;
   customization?: string;
 }
+
+export type OrderPaymentStatus =
+  | 'UNPAID'
+  | 'PAY_AT_COUNTER'
+  | 'PENDING'
+  | 'PAID'
+  | 'FAILED'
+  | 'REFUND_PENDING'
+  | 'REFUNDED';
 
 export interface Order {
   _id: string;
@@ -70,20 +81,30 @@ export interface Order {
   tax: number;
   totalAmount: number;
   status: 'PLACED' | 'CONFIRMED' | 'PREPARING' | 'READY' | 'COMPLETED' | 'CANCELLED';
-  paymentStatus: 'UNPAID' | 'PAID' | 'PENDING' | 'FAILED' | 'REFUNDED';
+  paymentStatus: OrderPaymentStatus;
+  paymentMethod?: 'RAZORPAY' | 'DEV_SIMULATOR' | 'PAY_AT_COUNTER';
+  gatewayOrderId?: string;
+  gatewayPaymentId?: string;
   pickupPreference: 'ASAP' | 'SCHEDULED';
   pickupSlot?: {
+    date?: string;
     startTime: string;
     endTime: string;
     slotWindow: string;
   };
   kitchenPriorityScore: number;
+  priorityOverridden?: boolean;
+  priorityOverrideReason?: string;
   queuePosition?: number;
   estimatedReadyTime: string;
   actualStartTime?: string;
   actualReadyTime?: string;
   completedAt?: string;
+  cancelledAt?: string;
+  cancellationReason?: string;
   qrCodeToken: string;
+  qrUsed?: boolean;
+  pickupVerifiedAt?: string;
   createdAt: string;
 }
 
@@ -95,6 +116,8 @@ export interface PickupSlot {
   windowLabel: string;
   maxCapacity: number;
   reservedCount: number;
+  remainingCapacity?: number;
+  isExpired?: boolean;
   status: 'AVAILABLE' | 'LIMITED' | 'FULL';
 }
 
@@ -111,15 +134,57 @@ export interface InventoryItem {
   lastRestockedAt?: string;
 }
 
-export interface PreparationSuggestionItem {
-  menuItemId: string;
-  name: string;
-  price: number;
-  variableCost: number;
-  grossContribution: number;
-  expectedDemand: number;
-  currentStock: number;
-  recommendedPreparation: number;
-  confidence: string;
-  recommendationAction: string;
+export interface CanteenSettings {
+  canteenName: string;
+  isOpen: boolean;
+  effectivelyOpen: boolean;
+  withinOperatingHours: boolean;
+  closureMessage: string;
+  scheduleEnabled: boolean;
+  openTime: string;
+  closeTime: string;
+  allowScheduledWhenClosed: boolean;
+  kitchenCapacity: number;
+  updatedAt?: string;
+}
+
+export interface PaymentRecord {
+  _id: string;
+  orderId: string;
+  orderNumber: string;
+  customerId: {
+    _id: string;
+    name: string;
+    email: string;
+    studentId?: string;
+  } | string;
+  gateway: 'RAZORPAY' | 'DEV_SIMULATOR' | 'PAY_AT_COUNTER';
+  gatewayOrderId?: string;
+  gatewayPaymentId?: string;
+  method?: string;
+  amount: number;
+  amountPaise: number;
+  currency: string;
+  status: 'PENDING' | 'SUCCESS' | 'FAILED' | 'REFUND_PENDING' | 'REFUNDED';
+  reconciliationStatus: string;
+  verifiedAt?: string;
+  failureReason?: string;
+  refundId?: string;
+  refundAmount?: number;
+  refundReason?: string;
+  refundedAt?: string;
+  isSimulated: boolean;
+  createdAt: string;
+}
+
+export interface AuditLogEntry {
+  _id: string;
+  actorId?: { _id: string; name: string; email: string; role: string } | string;
+  actorRole: 'CUSTOMER' | 'OWNER' | 'SYSTEM';
+  action: string;
+  entity: string;
+  entityId?: string;
+  details: Record<string, any>;
+  ipAddress?: string;
+  createdAt: string;
 }
