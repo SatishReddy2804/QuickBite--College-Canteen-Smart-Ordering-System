@@ -33,6 +33,23 @@ export const getCampusNow = (date: Date = new Date()) => {
 };
 
 /**
+ * Returns tomorrow's calendar date string (YYYY-MM-DD) and JS weekday index (0=Sun..6=Sat)
+ * in the configured campus timezone.
+ */
+export const getCampusTomorrow = (now: Date = new Date()) => {
+  const today = getCampusNow(now);
+  const [y, m, d] = today.dateStr.split('-').map((n) => parseInt(n, 10));
+  const tomorrowUtc = new Date(Date.UTC(y, m - 1, d + 1, 12, 0, 0));
+  const year = tomorrowUtc.getUTCFullYear();
+  const month = String(tomorrowUtc.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(tomorrowUtc.getUTCDate()).padStart(2, '0');
+  return {
+    dateStr: `${year}-${month}-${day}`,
+    dayOfWeek: tomorrowUtc.getUTCDay(),
+  };
+};
+
+/**
  * Checks whether a pickup slot (`YYYY-MM-DD`, `endTime` HH:MM) has already expired
  * in the campus timezone.
  */

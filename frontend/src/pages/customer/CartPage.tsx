@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import {
   Trash2,
   Plus,
@@ -12,19 +12,48 @@ import {
   Banknote,
   FlaskConical,
   Store,
+  Zap,
+  MessageSquare,
 } from 'lucide-react';
 import { useCart } from '../../contexts/CartContext.js';
 import { useAuth } from '../../contexts/AuthContext.js';
 import { useSocket } from '../../contexts/SocketContext.js';
 import { api } from '../../services/api.js';
-import { loadRazorpayCheckout } from '../../services/razorpay.js';
+import {
+  loadRazorpayCheckout,
+  openRazorpayCheckout,
+  isRazorpayRateLimitError,
+} from '../../services/razorpay.js';
 import { PickupSlot, CanteenSettings } from '../../types/index.js';
 
 export const CartPage: React.FC = () => {
-  const { items, updateQuantity, removeItem, clearCart, subtotal, tax, total } = useCart();
+  const {
+    items,
+    updateQuantity,
+    removeItem,
+    clearCart,
+    subtotal,
+    tax,
+    total,
+    specialInstructions,
+    setSpecialInstructions,
+    directItem,
+    updateDirectQuantity,
+    clearDirectCheckout,
+    directSubtotal,
+    directTax,
+    directTotal,
+  } = useCart();
   const { isAuthenticated, user } = useAuth();
   const { socket } = useSocket();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const isDirectMode = searchParams.get('mode') === 'direct' && Boolean(directItem);
+  const activeItems = isDirectMode && directItem ? [directItem] : items;
+  const activeSubtotal = isDirectMode ? directSubtotal : subtotal;
+  const activeTax = isDirectMode ? directTax : tax;
+  const activeTotal = isDirectMode ? directTotal : total;
 
   const [pickupPreference, setPickupPreference] = useState<'ASAP' | 'SCHEDULED'>('ASAP');
   const [pickupSlots, setPickupSlots] = useState<PickupSlot[]>([]);
@@ -34,14 +63,21 @@ export const CartPage: React.FC = () => {
   const [orderProcessing, setOrderProcessing] = useState<boolean>(false);
   const [paymentStepMessage, setPaymentStepMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [pendingOrderNotice, setPendingOrderNotice] = useState<{
+    orderId: string;
+    message: string;
+  } | null>(null);
+  const [gatewayMode, setGatewayMode] = useState<'TEST' | 'LIVE' | null>(null);
   const [canteenSettings, setCanteenSettings] = useState<CanteenSettings | null>(null);
 
-  const idempotencyKeyRef = useRef<string>(`idem_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`);
+  const idempotencyKeyRef = useRef<string>(
+    `idem_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
+  );
 
-  // Refresh idempotency key whenever cart contents change
+  // Refresh idempotency key whenever active checkout contents or mode change
   useEffect(() => {
     idempotencyKeyRef.current = `idem_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-  }, [items, pickupPreference, selectedSlotId]);
+  }, [items, directItem, isDirectMode, pickupPreference, selectedSlotId]);
 
   useEffect(() => {
     api.getCanteenStatus().then((res) => {
@@ -108,13 +144,21 @@ export const CartPage: React.FC = () => {
   const asapBlocked = isCanteenClosed;
   const scheduledBlocked = isCanteenClosed && !canteenSettings?.allowScheduledWhenClosed;
 
+  const clearActiveCheckout = () => {
+    if (isDirectMode) {
+      clearDirectCheckout();
+    } else {
+      clearCart();
+    }
+  };
+
   const handleCheckout = async () => {
     if (!isAuthenticated) {
-      navigate('/login?redirect=/cart');
+      navigate(isDirectMode ? '/login?redirect=/cart?mode=direct' : '/login?redirect=/cart');
       return;
     }
 
-    if (items.length === 0 || orderProcessing) return;
+    if (activeItems.length === 0 || orderProcessing) return;
 
     if (pickupPreference === 'ASAP' && asapBlocked) {
       setErrorMessage(
@@ -132,17 +176,19 @@ export const CartPage: React.FC = () => {
     try {
       setOrderProcessing(true);
       setErrorMessage(null);
+      setPendingOrderNotice(null);
       setPaymentStepMessage('Validating items, stock & slot capacity...');
 
-      // 1. Create Order atomically on backend with idempotency key
+      // 1. Create Order atomically on backend with idempotency key & special instructions
       const orderPayload = {
-        items: items.map((i) => ({
+        items: activeItems.map((i) => ({
           menuItemId: i.menuItem._id,
           quantity: i.quantity,
           customization: i.customization || '',
         })),
         pickupPreference,
         pickupSlotId: pickupPreference === 'SCHEDULED' ? selectedSlotId : undefined,
+        specialInstructions: specialInstructions.trim() || undefined,
       };
 
       const orderRes = await api.createOrder(orderPayload, idempotencyKeyRef.current);
@@ -159,7 +205,7 @@ export const CartPage: React.FC = () => {
         if (!counterRes.success) {
           throw new Error(counterRes.error || 'Failed to register counter payment');
         }
-        clearCart();
+        clearActiveCheckout();
         navigate(`/orders/${createdOrder._id}`);
         return;
       }
@@ -176,13 +222,27 @@ export const CartPage: React.FC = () => {
         throw new Error(paymentRes.error || 'Payment gateway initialization failed');
       }
 
+      if (paymentRes.alreadyPaid) {
+        clearActiveCheckout();
+        navigate(`/orders/${createdOrder._id}`);
+        return;
+      }
+
       // Live / Test Razorpay Checkout SDK Path
       if (paymentRes.gateway === 'RAZORPAY' && !paymentRes.isSimulated) {
+        if (paymentRes.keyMode === 'TEST' || paymentRes.keyMode === 'LIVE') {
+          setGatewayMode(paymentRes.keyMode);
+        }
         const sdkLoaded = await loadRazorpayCheckout();
         if (!sdkLoaded || !(window as any).Razorpay) {
-          await api.markPaymentFailed(createdOrder._id, 'Unable to load Razorpay Checkout SDK in browser');
+          await api.markPaymentFailed(
+            createdOrder._id,
+            'Unable to load Razorpay Checkout SDK in browser'
+          );
           throw new Error('Could not load Razorpay Checkout SDK. Check network connection.');
         }
+
+        const sanitizedContact = (user?.phone || '').replace(/[^\d+]/g, '');
 
         await new Promise<void>((resolve, reject) => {
           let settled = false;
@@ -193,6 +253,7 @@ export const CartPage: React.FC = () => {
             name: 'QuickBite Campus Dining',
             description: `Order #${createdOrder.orderNumber}`,
             order_id: paymentRes.gatewayOrderId,
+            retry: { enabled: true, max_count: 2 },
             handler: async (response: any) => {
               settled = true;
               try {
@@ -207,7 +268,7 @@ export const CartPage: React.FC = () => {
                   reject(new Error(verifyRes.error || 'Server payment verification failed'));
                   return;
                 }
-                clearCart();
+                clearActiveCheckout();
                 navigate(`/orders/${createdOrder._id}`);
                 resolve();
               } catch (err) {
@@ -217,9 +278,28 @@ export const CartPage: React.FC = () => {
             modal: {
               ondismiss: async () => {
                 if (!settled) {
-                  await api.markPaymentFailed(createdOrder._id, 'Customer closed Razorpay checkout before completion');
-                  clearCart();
-                  navigate(`/orders/${createdOrder._id}`);
+                  try {
+                    const syncRes = await api.syncPaymentStatus(createdOrder._id);
+                    if (syncRes?.synced && syncRes?.order?.paymentStatus === 'PAID') {
+                      clearActiveCheckout();
+                      navigate(`/orders/${createdOrder._id}`);
+                      resolve();
+                      return;
+                    }
+                    await api.markPaymentFailed(
+                      createdOrder._id,
+                      'Customer closed Razorpay checkout before completion',
+                      true
+                    );
+                  } catch {
+                    // Ignore transient network errors on dismissal
+                  }
+                  // NEVER show false success or clear saved cart when modal is closed without confirmation
+                  setPendingOrderNotice({
+                    orderId: createdOrder._id,
+                    message:
+                      'Payment window closed. Your payment status has not yet been confirmed. You can retry payment or check status in Track Order.',
+                  });
                   resolve();
                 }
               },
@@ -227,19 +307,41 @@ export const CartPage: React.FC = () => {
             prefill: {
               name: user?.name || '',
               email: user?.email || '',
-              contact: user?.phone || '',
+              ...(sanitizedContact ? { contact: sanitizedContact } : {}),
             },
             theme: { color: '#0B132B' },
           };
 
-          const rzp = new (window as any).Razorpay(options);
+          const rzp = openRazorpayCheckout(options);
           rzp.on('payment.failed', async (resp: any) => {
             settled = true;
+            const diagnostics = {
+              code: resp?.error?.code,
+              description: resp?.error?.description,
+              source: resp?.error?.source,
+              step: resp?.error?.step,
+              reason: resp?.error?.reason,
+              paymentId: resp?.error?.metadata?.payment_id,
+              orderId: resp?.error?.metadata?.order_id || paymentRes.gatewayOrderId,
+            };
+            if (isRazorpayRateLimitError(resp)) {
+              await api.markPaymentFailed(
+                createdOrder._id,
+                'Razorpay rate limit (429) during checkout status check',
+                true,
+                { ...diagnostics, httpStatus: 429 }
+              );
+              reject(
+                new Error(
+                  'Razorpay temporarily rate-limited status checks (HTTP 429). Please wait a few seconds and check payment status in Track Order. In Test Mode, use UPI ID success@razorpay instead of scanning QR with a real UPI app.'
+                )
+              );
+              return;
+            }
             const reason = resp?.error?.description || 'Razorpay payment declined';
-            await api.markPaymentFailed(createdOrder._id, reason);
+            await api.markPaymentFailed(createdOrder._id, reason, false, diagnostics);
             reject(new Error(`Payment Failed: ${reason}`));
           });
-          rzp.open();
         });
         return;
       }
@@ -251,7 +353,7 @@ export const CartPage: React.FC = () => {
         if (!simRes.success) {
           throw new Error(simRes.error || 'Simulated payment recording failed');
         }
-        clearCart();
+        clearActiveCheckout();
         navigate(`/orders/${createdOrder._id}`);
         return;
       }
@@ -265,7 +367,7 @@ export const CartPage: React.FC = () => {
     }
   };
 
-  if (items.length === 0) {
+  if (activeItems.length === 0) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-20 text-center">
         <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4 text-slate-400">
@@ -285,7 +387,32 @@ export const CartPage: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
-      <h1 className="text-2xl font-extrabold text-brand-navy mb-6">Review Order, Pickup & Payment</h1>
+      <h1 className="text-2xl font-extrabold text-brand-navy mb-6">
+        {isDirectMode ? 'Direct Order Now — Express Checkout' : 'Review Order, Pickup & Payment'}
+      </h1>
+
+      {isDirectMode && (
+        <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Zap className="w-4 h-4 text-brand-emerald flex-shrink-0" />
+            <span>
+              <strong>Direct Checkout Mode:</strong> Ordering this item directly.{' '}
+              {items.length > 0
+                ? `Your ${items.length} saved cart item(s) remain untouched.`
+                : 'Your cart remains separate.'}
+            </span>
+          </div>
+          {items.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setSearchParams({})}
+              className="font-bold text-brand-navy underline self-start sm:self-auto"
+            >
+              Switch to Cart ({items.length})
+            </button>
+          )}
+        </div>
+      )}
 
       {isCanteenClosed && (
         <div className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm flex items-start gap-2.5">
@@ -302,6 +429,21 @@ export const CartPage: React.FC = () => {
         </div>
       )}
 
+      {pendingOrderNotice && (
+        <div className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="w-5 h-5 flex-shrink-0 text-amber-600 mt-0.5" />
+            <span className="text-xs font-semibold">{pendingOrderNotice.message}</span>
+          </div>
+          <Link
+            to={`/orders/${pendingOrderNotice.orderId}`}
+            className="px-3.5 py-2 rounded-xl bg-brand-navy text-white text-xs font-bold whitespace-nowrap self-start sm:self-auto"
+          >
+            Track &amp; Retry Payment
+          </Link>
+        </div>
+      )}
+
       {errorMessage && (
         <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-2">
           <AlertTriangle className="w-5 h-5 flex-shrink-0" />
@@ -314,10 +456,10 @@ export const CartPage: React.FC = () => {
           {/* Items */}
           <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
             <h2 className="text-base font-bold text-slate-900 mb-4">
-              Ordered Food Items ({items.length})
+              {isDirectMode ? 'Selected Item (Direct Order)' : `Ordered Food Items (${activeItems.length})`}
             </h2>
             <div className="divide-y divide-slate-100">
-              {items.map((item) => {
+              {activeItems.map((item) => {
                 const effectivePrice =
                   item.menuItem.discountPercent > 0
                     ? Math.round(item.menuItem.price * (1 - item.menuItem.discountPercent / 100) * 100) /
@@ -352,14 +494,24 @@ export const CartPage: React.FC = () => {
 
                     <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg p-1">
                       <button
-                        onClick={() => updateQuantity(item.menuItem._id, item.quantity - 1)}
+                        type="button"
+                        onClick={() =>
+                          isDirectMode
+                            ? updateDirectQuantity(Math.max(1, item.quantity - 1))
+                            : updateQuantity(item.menuItem._id, item.quantity - 1)
+                        }
                         className="p-1 hover:bg-slate-200 rounded text-slate-600 transition-colors"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
                       <span className="text-xs font-bold w-6 text-center">{item.quantity}</span>
                       <button
-                        onClick={() => updateQuantity(item.menuItem._id, item.quantity + 1)}
+                        type="button"
+                        onClick={() =>
+                          isDirectMode
+                            ? updateDirectQuantity(item.quantity + 1)
+                            : updateQuantity(item.menuItem._id, item.quantity + 1)
+                        }
                         className="p-1 hover:bg-slate-200 rounded text-slate-600 transition-colors"
                       >
                         <Plus className="w-3.5 h-3.5" />
@@ -370,22 +522,48 @@ export const CartPage: React.FC = () => {
                       ₹{Math.round(effectivePrice * item.quantity)}
                     </span>
 
-                    <button
-                      onClick={() => removeItem(item.menuItem._id)}
-                      className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    {!isDirectMode && (
+                      <button
+                        type="button"
+                        onClick={() => removeItem(item.menuItem._id)}
+                        className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
                   </div>
                 );
               })}
             </div>
           </div>
 
+          {/* Special Instructions / Order Notes */}
+          <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <MessageSquare className="w-4 h-4 text-brand-emerald" /> Special Instructions / Order Notes
+              </h2>
+              <span className="text-[11px] font-mono text-slate-400">
+                {specialInstructions.length}/500
+              </span>
+            </div>
+            <textarea
+              rows={2}
+              maxLength={500}
+              value={specialInstructions}
+              onChange={(e) => setSpecialInstructions(e.target.value)}
+              placeholder="e.g., Less spicy, no onions, extra sauce, pack separately, prepare fresh..."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-navy/20"
+            />
+            <p className="text-[11px] text-slate-400 mt-1.5">
+              Optional kitchen notes visible on your order ticket and the Owner Kitchen Display. Subject to kitchen feasibility; does not alter item pricing.
+            </p>
+          </div>
+
           {/* Pickup Slot Preferences */}
           <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
             <h2 className="text-base font-bold text-slate-900 mb-2">
-              Pickup & Collection Preferences
+              Pickup &amp; Collection Preferences
             </h2>
             <p className="text-xs text-slate-500 mb-4">
               Choose how and when you wish to collect your food at the canteen counter.
@@ -457,7 +635,9 @@ export const CartPage: React.FC = () => {
                 ) : (
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-52 overflow-y-auto p-1">
                     {pickupSlots.map((slot) => {
-                      const isFull = slot.status === 'FULL' || (slot.remainingCapacity ?? slot.maxCapacity - slot.reservedCount) <= 0;
+                      const isFull =
+                        slot.status === 'FULL' ||
+                        (slot.remainingCapacity ?? slot.maxCapacity - slot.reservedCount) <= 0;
                       const isDisabled = isFull || Boolean(slot.isExpired);
                       const isSelected = selectedSlotId === slot._id;
 
@@ -569,15 +749,15 @@ export const CartPage: React.FC = () => {
             <div className="space-y-2.5 text-sm mb-6">
               <div className="flex justify-between text-slate-600">
                 <span>Subtotal</span>
-                <span>₹{subtotal}</span>
+                <span>₹{activeSubtotal}</span>
               </div>
               <div className="flex justify-between text-slate-600">
                 <span>Dining GST (5%)</span>
-                <span>₹{tax}</span>
+                <span>₹{activeTax}</span>
               </div>
               <div className="border-t border-slate-100 pt-3 flex justify-between font-extrabold text-base text-brand-navy">
                 <span>Total Amount</span>
-                <span>₹{total}</span>
+                <span>₹{activeTotal}</span>
               </div>
             </div>
 
@@ -605,8 +785,13 @@ export const CartPage: React.FC = () => {
             <div className="mt-4 pt-4 border-t border-slate-100 text-center space-y-1">
               <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 font-medium">
                 <ShieldCheck className="w-4 h-4 text-brand-emerald" />
-                Server-Verified Pricing & Capacity
+                Server-Verified Pricing &amp; Capacity
               </span>
+              {gatewayMode === 'TEST' && (
+                <div className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 text-left">
+                  <strong>Razorpay Test Mode:</strong> No real money is transferred. Real UPI apps cannot pay test QR codes — use Razorpay test UPI ID <code className="font-mono">success@razorpay</code> or Test Cards.
+                </div>
+              )}
               {devSimUiAllowed && (
                 <div className="text-[11px] text-amber-600 flex items-center justify-center gap-1">
                   <FlaskConical className="w-3 h-3" /> Dev Simulator Fallback Active (Non-Prod)

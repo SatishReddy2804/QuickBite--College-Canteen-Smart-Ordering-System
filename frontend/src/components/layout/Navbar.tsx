@@ -40,9 +40,14 @@ export const Navbar: React.FC = () => {
               Menu & Discovery
             </Link>
             {isAuthenticated && (
-              <Link to="/orders" className="hover:text-brand-navy transition-colors">
-                My Orders
-              </Link>
+              <>
+                <Link to="/orders" className="hover:text-brand-navy transition-colors">
+                  My Orders
+                </Link>
+                <Link to="/feedback" className="hover:text-brand-navy transition-colors">
+                  My Feedback
+                </Link>
+              </>
             )}
             {isOwner && (
               <Link
@@ -125,13 +130,22 @@ export const Navbar: React.FC = () => {
             Menu & Discovery
           </Link>
           {isAuthenticated && (
-            <Link
-              to="/orders"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block text-sm font-semibold text-slate-700 hover:text-brand-navy"
-            >
-              My Orders
-            </Link>
+            <>
+              <Link
+                to="/orders"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block text-sm font-semibold text-slate-700 hover:text-brand-navy"
+              >
+                My Orders
+              </Link>
+              <Link
+                to="/feedback"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block text-sm font-semibold text-slate-700 hover:text-brand-navy"
+              >
+                My Feedback
+              </Link>
+            </>
           )}
           {isOwner && (
             <Link

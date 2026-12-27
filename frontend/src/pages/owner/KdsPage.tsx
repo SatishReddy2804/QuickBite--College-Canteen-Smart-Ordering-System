@@ -152,6 +152,11 @@ export const KdsPage: React.FC = () => {
 
                   {/* Items list */}
                   <div className="p-4 space-y-2.5 flex-1">
+                    {ticket.specialInstructions && (
+                      <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-900">
+                        Order Note: {ticket.specialInstructions}
+                      </div>
+                    )}
                     {ticket.items.map((it: any, idx: number) => (
                       <div key={idx} className="flex items-start justify-between text-xs pb-2 border-b border-slate-100 last:border-0">
                         <div>

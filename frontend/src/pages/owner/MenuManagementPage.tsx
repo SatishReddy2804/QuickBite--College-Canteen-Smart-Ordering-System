@@ -21,6 +21,8 @@ export const MenuManagementPage: React.FC = () => {
     dietary: 'VEG',
     isSpecialToday: false,
     discountPercent: 0,
+    inventoryTrackingMode: 'RECIPE_BASED' as 'RECIPE_BASED' | 'DIRECT_STOCK',
+    directStockQuantity: 0,
   });
 
   const fetchData = async () => {
@@ -77,6 +79,8 @@ export const MenuManagementPage: React.FC = () => {
           dietary: 'VEG',
           isSpecialToday: false,
           discountPercent: 0,
+          inventoryTrackingMode: 'RECIPE_BASED',
+          directStockQuantity: 0,
         });
       }
     } catch (err) {
@@ -313,6 +317,40 @@ export const MenuManagementPage: React.FC = () => {
                   onChange={(e) => setFormData({ ...formData, image: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 font-medium"
                 />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 uppercase mb-1">Stock Tracking</label>
+                  <select
+                    value={formData.inventoryTrackingMode}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        inventoryTrackingMode: e.target.value as 'RECIPE_BASED' | 'DIRECT_STOCK',
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 font-medium bg-white"
+                  >
+                    <option value="RECIPE_BASED">Recipe-Based</option>
+                    <option value="DIRECT_STOCK">Direct Item Stock</option>
+                  </select>
+                </div>
+
+                {formData.inventoryTrackingMode === 'DIRECT_STOCK' && (
+                  <div>
+                    <label className="block font-bold text-slate-700 uppercase mb-1">Opening Units</label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={formData.directStockQuantity}
+                      onChange={(e) =>
+                        setFormData({ ...formData, directStockQuantity: Number(e.target.value) })
+                      }
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold"
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="flex items-center gap-2 pt-2">

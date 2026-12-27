@@ -72,6 +72,12 @@ const isRazorpayConfigured =
   !razorpayKeySecret.includes('demo') &&
   !razorpayKeySecret.includes('YourTestKey');
 
+const razorpayKeyMode: 'TEST' | 'LIVE' | 'UNCONFIGURED' = !isRazorpayConfigured
+  ? 'UNCONFIGURED'
+  : razorpayKeyId.startsWith('rzp_live_')
+  ? 'LIVE'
+  : 'TEST';
+
 // Simulator CANNOT be enabled in production under any circumstances
 const enableDevPaymentSimulator =
   !isProduction && process.env.ENABLE_DEV_PAYMENT_SIMULATOR === 'true';
@@ -99,6 +105,7 @@ export const config = {
   mlServiceUrl: (process.env.ML_SERVICE_URL || 'http://localhost:8000').replace(/\/$/, ''),
   enableDevPaymentSimulator,
   isRazorpayConfigured,
+  razorpayKeyMode,
   razorpay: {
     keyId: razorpayKeyId,
     keySecret: razorpayKeySecret,

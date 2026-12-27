@@ -8,7 +8,9 @@ export interface IInventory extends Document {
   unit: 'KG' | 'GRAMS' | 'LITERS' | 'ML' | 'PIECES' | 'PACKS';
   costPerUnit: number;
   reorderThreshold: number;
+  targetStockLevel?: number;
   supplierInfo?: string;
+  expiryDate?: Date;
   lastRestockedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -27,7 +29,9 @@ const InventorySchema = new Schema<IInventory>(
     },
     costPerUnit: { type: Number, required: true, default: 0 },
     reorderThreshold: { type: Number, default: 10 },
+    targetStockLevel: { type: Number, min: 0 },
     supplierInfo: { type: String },
+    expiryDate: { type: Date },
     lastRestockedAt: { type: Date, default: Date.now },
   },
   { timestamps: true }

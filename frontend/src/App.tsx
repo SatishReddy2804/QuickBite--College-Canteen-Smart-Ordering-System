@@ -14,6 +14,7 @@ import { LandingPage } from './pages/customer/LandingPage.js';
 import { CartPage } from './pages/customer/CartPage.js';
 import { OrderTrackingPage } from './pages/customer/OrderTrackingPage.js';
 import { MyOrdersPage } from './pages/customer/MyOrdersPage.js';
+import { MyFeedbackPage } from './pages/customer/MyFeedbackPage.js';
 
 // Auth Pages
 import { LoginPage } from './pages/auth/LoginPage.js';
@@ -34,6 +35,7 @@ import { PaymentsPage } from './pages/owner/PaymentsPage.js';
 import { AuditLogsPage } from './pages/owner/AuditLogsPage.js';
 import { SettingsPage } from './pages/owner/SettingsPage.js';
 import { SalesReportsPage } from './pages/owner/SalesReportsPage.js';
+import { FeedbackPage } from './pages/owner/FeedbackPage.js';
 
 // Customer Layout wrapper with Navbar & Footer
 const CustomerLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -94,6 +96,14 @@ export function App() {
                   </CustomerLayout>
                 }
               />
+              <Route
+                path="/feedback"
+                element={
+                  <CustomerLayout>
+                    <MyFeedbackPage />
+                  </CustomerLayout>
+                }
+              />
 
               {/* Authentication */}
               <Route path="/login" element={<LoginPage />} />
@@ -123,6 +133,7 @@ export function App() {
                 <Route path="audit-logs" element={<AuditLogsPage />} />
                 <Route path="settings" element={<SettingsPage />} />
                 <Route path="sales-reports" element={<SalesReportsPage />} />
+                <Route path="feedback" element={<FeedbackPage />} />
               </Route>
 
               {/* Catch-all fallback */}

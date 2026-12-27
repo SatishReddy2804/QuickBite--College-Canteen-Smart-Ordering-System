@@ -63,6 +63,7 @@ export interface IOrder extends Document {
     endTime: string;
     slotWindow: string;
   };
+  specialInstructions?: string;
   kitchenPriorityScore: number;
   priorityOverridden: boolean;
   priorityOverrideReason?: string;
@@ -156,6 +157,7 @@ const OrderSchema = new Schema<IOrder>(
       endTime: String,
       slotWindow: String,
     },
+    specialInstructions: { type: String, default: '', maxlength: 500 },
     kitchenPriorityScore: { type: Number, default: 0, index: true },
     priorityOverridden: { type: Boolean, default: false },
     priorityOverrideReason: { type: String },

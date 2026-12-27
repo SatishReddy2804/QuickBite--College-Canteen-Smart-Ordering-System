@@ -14,6 +14,9 @@ export interface IMenuItem extends Document {
   allergens: string[];
   isSpecialToday: boolean;
   discountPercent: number;
+  inventoryTrackingMode: 'RECIPE_BASED' | 'DIRECT_STOCK';
+  directStockQuantity?: number;
+  directReservedQuantity: number;
   version: number;
   isArchived: boolean;
   createdAt: Date;
@@ -35,6 +38,13 @@ const MenuItemSchema = new Schema<IMenuItem>(
     allergens: [{ type: String, default: [] }],
     isSpecialToday: { type: Boolean, default: false },
     discountPercent: { type: Number, default: 0, min: 0, max: 100 },
+    inventoryTrackingMode: {
+      type: String,
+      enum: ['RECIPE_BASED', 'DIRECT_STOCK'],
+      default: 'RECIPE_BASED',
+    },
+    directStockQuantity: { type: Number, min: 0 },
+    directReservedQuantity: { type: Number, default: 0, min: 0 },
     version: { type: Number, default: 1 },
     isArchived: { type: Boolean, default: false, index: true },
   },

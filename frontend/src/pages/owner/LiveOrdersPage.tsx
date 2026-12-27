@@ -246,6 +246,11 @@ export const LiveOrdersPage: React.FC = () => {
                             * Has Custom Notes
                           </span>
                         )}
+                        {ord.specialInstructions && (
+                          <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded block mt-0.5 line-clamp-1">
+                            Note: {ord.specialInstructions}
+                          </span>
+                        )}
                       </td>
 
                       <td className="py-3.5 px-4">
@@ -391,6 +396,14 @@ export const LiveOrdersPage: React.FC = () => {
                   <span>Pickup Preference</span>
                   <span className="font-semibold">{selectedOrder.pickupPreference}</span>
                 </div>
+                {selectedOrder.specialInstructions && (
+                  <div className="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+                    <span className="font-bold block text-[11px] uppercase mb-0.5">
+                      Customer Order Instructions
+                    </span>
+                    <span className="text-xs">{selectedOrder.specialInstructions}</span>
+                  </div>
+                )}
               </div>
             </div>
 

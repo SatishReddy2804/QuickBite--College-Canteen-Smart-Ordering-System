@@ -7,8 +7,10 @@ import {
   getReorderSuggestions,
   getRecipes,
   saveRecipe,
+  deleteRecipe,
   getWasteRecords,
   logWasteRecord,
+  getYourTargetForecast,
 } from './inventory.controller.js';
 import { authenticate, requireRole } from '../../middleware/auth.js';
 
@@ -22,8 +24,12 @@ router.get('/reorder-suggestions', authenticate, requireRole('OWNER'), getReorde
 
 router.get('/recipes', authenticate, requireRole('OWNER'), getRecipes);
 router.post('/recipes', authenticate, requireRole('OWNER'), saveRecipe);
+router.delete('/recipes/:id', authenticate, requireRole('OWNER'), deleteRecipe);
 
 router.get('/waste', authenticate, requireRole('OWNER'), getWasteRecords);
 router.post('/waste', authenticate, requireRole('OWNER'), logWasteRecord);
+
+// Your Target — Tomorrow's Demand & Smart Restocking Intelligence
+router.get('/your-target', authenticate, requireRole('OWNER'), getYourTargetForecast);
 
 export default router;

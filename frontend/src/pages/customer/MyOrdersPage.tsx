@@ -130,6 +130,12 @@ export const MyOrdersPage: React.FC = () => {
                     {order.items.map((it) => `${it.quantity}x ${it.name}`).join(', ')}
                   </p>
 
+                  {order.specialInstructions && (
+                    <p className="text-[11px] text-amber-700 italic line-clamp-1 mb-1">
+                      Note: &ldquo;{order.specialInstructions}&rdquo;
+                    </p>
+                  )}
+
                   <span className="text-[11px] text-slate-400">
                     {new Date(order.createdAt).toLocaleDateString([], {
                       month: 'short',

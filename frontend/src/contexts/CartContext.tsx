@@ -12,9 +12,35 @@ interface CartContextType {
   tax: number;
   total: number;
   itemCount: number;
+  specialInstructions: string;
+  setSpecialInstructions: (notes: string) => void;
+  // Isolated Direct Order Now state (never mutates saved cart)
+  directItem: CartItem | null;
+  startDirectCheckout: (item: MenuItem, quantity?: number, customization?: string) => void;
+  updateDirectQuantity: (quantity: number) => void;
+  clearDirectCheckout: () => void;
+  directSubtotal: number;
+  directTax: number;
+  directTotal: number;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
+
+const computeTotals = (cartList: CartItem[]) => {
+  const sub =
+    Math.round(
+      cartList.reduce((sum, i) => {
+        const price =
+          i.menuItem.discountPercent > 0
+            ? i.menuItem.price * (1 - i.menuItem.discountPercent / 100)
+            : i.menuItem.price;
+        return sum + price * i.quantity;
+      }, 0) * 100
+    ) / 100;
+  const tx = Math.round(sub * 0.05 * 100) / 100;
+  const tot = Math.round((sub + tx) * 100) / 100;
+  return { subtotal: sub, tax: tx, total: tot };
+};
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [items, setItems] = useState<CartItem[]>(() => {
@@ -22,9 +48,34 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return saved ? JSON.parse(saved) : [];
   });
 
+  const [specialInstructions, setSpecialInstructionsState] = useState<string>(() => {
+    return localStorage.getItem('quickbite_cart_notes') || '';
+  });
+
+  const [directItem, setDirectItem] = useState<CartItem | null>(() => {
+    const saved = sessionStorage.getItem('quickbite_direct_checkout');
+    return saved ? JSON.parse(saved) : null;
+  });
+
   useEffect(() => {
     localStorage.setItem('quickbite_cart', JSON.stringify(items));
   }, [items]);
+
+  useEffect(() => {
+    localStorage.setItem('quickbite_cart_notes', specialInstructions);
+  }, [specialInstructions]);
+
+  useEffect(() => {
+    if (directItem) {
+      sessionStorage.setItem('quickbite_direct_checkout', JSON.stringify(directItem));
+    } else {
+      sessionStorage.removeItem('quickbite_direct_checkout');
+    }
+  }, [directItem]);
+
+  const setSpecialInstructions = (notes: string) => {
+    setSpecialInstructionsState(notes.slice(0, 500));
+  };
 
   const addItem = (item: MenuItem, quantity = 1, customization = '') => {
     if (item.isSoldOut || !item.isAvailable) return;
@@ -33,10 +84,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const existingIndex = prev.findIndex((i) => i.menuItem._id === item._id);
       if (existingIndex > -1) {
         const updated = [...prev];
-        updated[existingIndex].quantity += quantity;
-        if (customization) {
-          updated[existingIndex].customization = customization;
-        }
+        updated[existingIndex] = {
+          ...updated[existingIndex],
+          quantity: updated[existingIndex].quantity + quantity,
+          customization: customization || updated[existingIndex].customization,
+        };
         return updated;
       }
       return [...prev, { menuItem: item, quantity, customization }];
@@ -65,20 +117,28 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const clearCart = () => {
     setItems([]);
+    setSpecialInstructionsState('');
   };
 
-  const subtotal = Math.round(
-    items.reduce((sum, i) => {
-      const price = i.menuItem.discountPercent > 0
-        ? i.menuItem.price * (1 - i.menuItem.discountPercent / 100)
-        : i.menuItem.price;
-      return sum + price * i.quantity;
-    }, 0) * 100
-  ) / 100;
+  const startDirectCheckout = (item: MenuItem, quantity = 1, customization = '') => {
+    if (item.isSoldOut || !item.isAvailable) return;
+    setDirectItem({ menuItem: item, quantity: Math.max(1, quantity), customization });
+  };
 
-  const tax = Math.round(subtotal * 0.05 * 100) / 100;
-  const total = Math.round((subtotal + tax) * 100) / 100;
+  const updateDirectQuantity = (quantity: number) => {
+    if (quantity <= 0) return;
+    setDirectItem((prev) => (prev ? { ...prev, quantity } : null));
+  };
+
+  const clearDirectCheckout = () => {
+    setDirectItem(null);
+    setSpecialInstructionsState('');
+  };
+
+  const { subtotal, tax, total } = computeTotals(items);
   const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
+
+  const directTotals = computeTotals(directItem ? [directItem] : []);
 
   return (
     <CartContext.Provider
@@ -93,6 +153,15 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         tax,
         total,
         itemCount,
+        specialInstructions,
+        setSpecialInstructions,
+        directItem,
+        startDirectCheckout,
+        updateDirectQuantity,
+        clearDirectCheckout,
+        directSubtotal: directTotals.subtotal,
+        directTax: directTotals.tax,
+        directTotal: directTotals.total,
       }}
     >
       {children}

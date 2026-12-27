@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   Settings,
   FileBarChart,
+  MessageSquare,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext.js';
 import { useSocket } from '../../contexts/SocketContext.js';
@@ -70,6 +71,7 @@ export const OwnerLayout: React.FC = () => {
     { path: '/owner/waste', label: 'Food Waste Analytics', icon: Trash2 },
     { path: '/owner/payments', label: 'Payment Ledger', icon: CreditCard },
     { path: '/owner/sales-reports', label: 'Sales Reports', icon: FileBarChart },
+    { path: '/owner/feedback', label: 'Customer Feedback', icon: MessageSquare },
     { path: '/owner/audit-logs', label: 'Audit Trail', icon: ShieldCheck },
     { path: '/owner/settings', label: 'Canteen Settings', icon: Settings },
   ];

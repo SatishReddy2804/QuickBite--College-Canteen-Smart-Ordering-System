@@ -35,6 +35,10 @@ export interface MenuItem {
   allergens?: string[];
   isSpecialToday: boolean;
   discountPercent: number;
+  inventoryTrackingMode?: 'RECIPE_BASED' | 'DIRECT_STOCK';
+  directStockQuantity?: number;
+  sellableStock?: number | null;
+  stockStatus?: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
   version: number;
   isArchived: boolean;
 }
@@ -92,6 +96,7 @@ export interface Order {
     endTime: string;
     slotWindow: string;
   };
+  specialInstructions?: string;
   kitchenPriorityScore: number;
   priorityOverridden?: boolean;
   priorityOverrideReason?: string;
@@ -130,7 +135,11 @@ export interface InventoryItem {
   unit: string;
   costPerUnit: number;
   reorderThreshold: number;
+  targetStockLevel?: number;
   supplierInfo?: string;
+  expiryDate?: string;
+  stockStatus?: 'IN_STOCK' | 'LOW_STOCK' | 'CRITICAL_STOCK' | 'OUT_OF_STOCK';
+  totalStockValue?: number;
   lastRestockedAt?: string;
 }
 
@@ -187,4 +196,21 @@ export interface AuditLogEntry {
   details: Record<string, any>;
   ipAddress?: string;
   createdAt: string;
+}
+
+export interface OrderFeedback {
+  _id: string;
+  orderId: string | { _id: string; orderNumber: string; totalAmount: number; status: string; items: OrderItem[]; createdAt: string; pickupPreference?: string };
+  orderNumber: string;
+  customerId: string | { _id: string; name: string; studentId?: string };
+  overallRating: number;
+  foodQualityRating: number;
+  tasteRating: number;
+  packagingRating: number;
+  pickupExperienceRating: number;
+  comment?: string;
+  suggestions?: string;
+  moderationStatus: 'PUBLISHED' | 'FLAGGED' | 'HIDDEN';
+  createdAt: string;
+  updatedAt: string;
 }

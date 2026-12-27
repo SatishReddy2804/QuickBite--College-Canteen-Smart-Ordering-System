@@ -1,9 +1,11 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import { z } from 'zod';
 import { MenuItem } from '../../models/MenuItem.js';
 import { Category } from '../../models/Category.js';
 import { socketEvents } from '../../sockets/index.js';
 import { recordAudit } from '../../services/audit.js';
+import { computeMenuItemStockCapability } from '../../services/inventory.service.js';
 
 const menuItemSchema = z.object({
   name: z.string().min(2, 'Item name must be at least 2 characters'),
@@ -17,6 +19,8 @@ const menuItemSchema = z.object({
   allergens: z.array(z.string()).optional(),
   isSpecialToday: z.boolean().optional(),
   discountPercent: z.number().min(0).max(100).optional(),
+  inventoryTrackingMode: z.enum(['RECIPE_BASED', 'DIRECT_STOCK']).optional(),
+  directStockQuantity: z.number().nonnegative().optional(),
 });
 
 export const getMenuItems = async (req: Request, res: Response) => {
@@ -36,7 +40,28 @@ export const getMenuItems = async (req: Request, res: Response) => {
     .populate('category', 'name slug icon mealPeriod')
     .sort({ isSpecialToday: -1, createdAt: -1 });
 
-  res.json({ success: true, count: items.length, items });
+  const capabilities = await computeMenuItemStockCapability(
+    items.map((it) => it._id as mongoose.Types.ObjectId)
+  );
+
+  const enrichedItems = items.map((it) => {
+    const obj: any = it.toObject();
+    const cap = capabilities.get(it._id.toString());
+    const sellable = cap?.maxUnits ?? null;
+    const isOutOfStock = Boolean(obj.isSoldOut || !obj.isAvailable || (sellable !== null && sellable <= 0));
+    obj.sellableStock = sellable;
+    obj.stockStatus = isOutOfStock
+      ? 'OUT_OF_STOCK'
+      : sellable !== null && sellable <= 5
+      ? 'LOW_STOCK'
+      : 'IN_STOCK';
+    if (isOutOfStock) {
+      obj.isSoldOut = true;
+    }
+    return obj;
+  });
+
+  res.json({ success: true, count: enrichedItems.length, items: enrichedItems });
 };
 
 export const getCategories = async (_req: Request, res: Response) => {
@@ -54,11 +79,17 @@ export const getMenuItemById = async (req: Request, res: Response) => {
 
 export const createMenuItem = async (req: Request, res: Response) => {
   const data = menuItemSchema.parse(req.body);
+  const trackingMode = data.inventoryTrackingMode || 'RECIPE_BASED';
+  const directQty =
+    trackingMode === 'DIRECT_STOCK' ? Math.max(0, Number(data.directStockQuantity ?? 0)) : undefined;
 
   const item = await MenuItem.create({
     ...data,
+    inventoryTrackingMode: trackingMode,
+    directStockQuantity: directQty,
+    directReservedQuantity: 0,
     isAvailable: true,
-    isSoldOut: false,
+    isSoldOut: trackingMode === 'DIRECT_STOCK' && directQty === 0,
     version: 1,
     isArchived: false,
   });
@@ -81,11 +112,20 @@ export const createMenuItem = async (req: Request, res: Response) => {
 
 export const updateMenuItem = async (req: Request, res: Response) => {
   const data = menuItemSchema.partial().parse(req.body);
-  const previous = await MenuItem.findById(req.params.id).select('name price variableCost').lean();
+  const previous = await MenuItem.findById(req.params.id)
+    .select('name price variableCost inventoryTrackingMode directStockQuantity isSoldOut')
+    .lean();
+
+  const updateSet: any = { ...data };
+  const nextMode = data.inventoryTrackingMode ?? previous?.inventoryTrackingMode ?? 'RECIPE_BASED';
+  if (nextMode === 'DIRECT_STOCK' && data.directStockQuantity !== undefined) {
+    updateSet.directStockQuantity = Math.max(0, data.directStockQuantity);
+    updateSet.isSoldOut = updateSet.directStockQuantity <= 0;
+  }
 
   const item = await MenuItem.findByIdAndUpdate(
     req.params.id,
-    { ...data, $inc: { version: 1 } },
+    { ...updateSet, $inc: { version: 1 } },
     { new: true }
   ).populate('category', 'name slug icon mealPeriod');
 

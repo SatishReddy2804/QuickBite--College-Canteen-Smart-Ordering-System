@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Search,
   Sparkles,
@@ -6,6 +7,7 @@ import {
   Flame,
   Check,
   Plus,
+  Zap,
   AlertCircle,
   Heart,
   Star,
@@ -20,9 +22,10 @@ import { useAuth } from '../../contexts/AuthContext.js';
 import { useSocket } from '../../contexts/SocketContext.js';
 
 export const LandingPage: React.FC = () => {
-  const { addItem } = useCart();
+  const { addItem, startDirectCheckout } = useCart();
   const { isAuthenticated, user, refreshUser } = useAuth();
   const { socket } = useSocket();
+  const navigate = useNavigate();
 
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -132,6 +135,12 @@ export const LandingPage: React.FC = () => {
     addItem(item, qty, note);
     setAddedNotice(`Added ${qty}x "${item.name}" to cart`);
     setTimeout(() => setAddedNotice(null), 2500);
+  };
+
+  const handleOrderNow = (item: MenuItem, qty = 1, note?: string) => {
+    if (item.isSoldOut || !item.isAvailable) return;
+    startDirectCheckout(item, qty, note);
+    navigate('/cart?mode=direct');
   };
 
   const handleToggleFavorite = async (e: React.MouseEvent, menuItemId: string) => {
@@ -296,15 +305,26 @@ export const LandingPage: React.FC = () => {
                         <h4 className="font-semibold text-sm text-slate-900 mb-1">{item.name}</h4>
                         <p className="text-xs font-bold text-brand-navy">₹{item.price}</p>
                       </div>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleAddToCart(item);
-                        }}
-                        className="mt-3 w-full py-1.5 px-3 rounded-lg bg-white border border-slate-200 hover:bg-brand-navy hover:text-white hover:border-brand-navy text-xs font-semibold text-slate-700 transition-colors flex items-center justify-center gap-1"
-                      >
-                        <Plus className="w-3.5 h-3.5" /> Add
-                      </button>
+                      <div className="mt-3 grid grid-cols-2 gap-2">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleAddToCart(item);
+                          }}
+                          className="py-1.5 px-2.5 rounded-lg bg-white border border-slate-200 hover:bg-brand-navy hover:text-white hover:border-brand-navy text-xs font-semibold text-slate-700 transition-colors flex items-center justify-center gap-1"
+                        >
+                          <Plus className="w-3.5 h-3.5" /> Add
+                        </button>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOrderNow(item);
+                          }}
+                          className="py-1.5 px-2.5 rounded-lg bg-brand-emerald hover:bg-emerald-700 text-white text-xs font-bold transition-colors flex items-center justify-center gap-1"
+                        >
+                          <Zap className="w-3.5 h-3.5" /> Order Now
+                        </button>
+                      </div>
                     </div>
                   );
                 })}
@@ -441,13 +461,19 @@ export const LandingPage: React.FC = () => {
                       />
                     </button>
 
-                    {(item.isSoldOut || !item.isAvailable) && (
+                    {(item.isSoldOut || !item.isAvailable || item.stockStatus === 'OUT_OF_STOCK') ? (
                       <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center">
                         <span className="px-3 py-1 rounded-full bg-red-600 text-white text-xs font-bold uppercase tracking-wider">
-                          Sold Out
+                          Out of Stock
                         </span>
                       </div>
-                    )}
+                    ) : item.stockStatus === 'LOW_STOCK' ? (
+                      <div className="absolute bottom-2.5 left-3">
+                        <span className="px-2 py-0.5 rounded-md bg-amber-500/95 text-white text-[10px] font-bold uppercase tracking-wider shadow-xs">
+                          Low Stock
+                        </span>
+                      </div>
+                    ) : null}
                   </div>
 
                   <div className="p-5 flex-1 flex flex-col justify-between">
@@ -497,16 +523,28 @@ export const LandingPage: React.FC = () => {
                         )}
                       </div>
 
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleAddToCart(item);
-                        }}
-                        disabled={item.isSoldOut || !item.isAvailable}
-                        className="px-4 py-2 rounded-xl bg-brand-navy hover:bg-brand-midnight text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm active:scale-95 disabled:opacity-40 disabled:pointer-events-none"
-                      >
-                        <Plus className="w-4 h-4" /> Add to Cart
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleAddToCart(item);
+                          }}
+                          disabled={item.isSoldOut || !item.isAvailable}
+                          className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-brand-navy hover:text-white hover:border-brand-navy text-slate-700 text-xs font-bold transition-all flex items-center gap-1 shadow-xs active:scale-95 disabled:opacity-40 disabled:pointer-events-none"
+                        >
+                          <Plus className="w-3.5 h-3.5" /> Add to Cart
+                        </button>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOrderNow(item);
+                          }}
+                          disabled={item.isSoldOut || !item.isAvailable}
+                          className="px-3.5 py-2 rounded-xl bg-brand-emerald hover:bg-emerald-700 text-white text-xs font-bold transition-all flex items-center gap-1 shadow-sm active:scale-95 disabled:opacity-40 disabled:pointer-events-none"
+                        >
+                          <Zap className="w-3.5 h-3.5" /> Order Now
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -603,9 +641,21 @@ export const LandingPage: React.FC = () => {
                     handleAddToCart(detailItem, detailQty, detailNote.trim() || undefined);
                     setDetailItem(null);
                   }}
-                  className="flex-1 py-2.5 px-4 rounded-xl bg-brand-navy hover:bg-brand-midnight text-white text-xs font-bold disabled:opacity-40"
+                  className="flex-1 py-2.5 px-3 rounded-xl bg-brand-navy hover:bg-brand-midnight text-white text-xs font-bold disabled:opacity-40"
                 >
-                  {detailItem.isSoldOut || !detailItem.isAvailable ? 'Currently Sold Out' : 'Add to Cart'}
+                  {detailItem.isSoldOut || !detailItem.isAvailable ? 'Sold Out' : 'Add to Cart'}
+                </button>
+                <button
+                  type="button"
+                  disabled={detailItem.isSoldOut || !detailItem.isAvailable}
+                  onClick={() => {
+                    const note = detailNote.trim() || undefined;
+                    setDetailItem(null);
+                    handleOrderNow(detailItem, detailQty, note);
+                  }}
+                  className="flex-1 py-2.5 px-3 rounded-xl bg-brand-emerald hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1 disabled:opacity-40"
+                >
+                  <Zap className="w-3.5 h-3.5" /> Order Now
                 </button>
               </div>
 

@@ -143,14 +143,28 @@ export const api = {
   verifyPayment: async (data: any) =>
     apiFetch('/payments/verify', { method: 'POST', body: JSON.stringify(data) }),
 
-  markPaymentFailed: async (orderId: string, reason: string) =>
-    apiFetch('/payments/mark-failed', { method: 'POST', body: JSON.stringify({ orderId, reason }) }),
+  syncPaymentStatus: async (orderId: string) =>
+    apiFetch('/payments/sync-status', { method: 'POST', body: JSON.stringify({ orderId }) }),
+
+  markPaymentFailed: async (
+    orderId: string,
+    reason: string,
+    dismissed = false,
+    diagnostics?: Record<string, any>
+  ) =>
+    apiFetch('/payments/mark-failed', {
+      method: 'POST',
+      body: JSON.stringify({ orderId, reason, dismissed, diagnostics }),
+    }),
 
   payAtCounter: async (orderId: string) =>
     apiFetch('/payments/pay-at-counter', { method: 'POST', body: JSON.stringify({ orderId }) }),
 
   simulatePayment: async (orderId: string) =>
     apiFetch('/payments/simulate-success', { method: 'POST', body: JSON.stringify({ orderId }) }),
+
+  getOrderPaymentDetails: async (orderId: string) =>
+    apiFetch(`/payments/order/${orderId}`),
 
   getOwnerPayments: async (params?: Record<string, string>) => {
     const query = params ? new URLSearchParams(params).toString() : '';
@@ -194,10 +208,15 @@ export const api = {
     ingredients: Array<{ ingredientId: string; requiredQty: number }>;
   }) => apiFetch('/inventory/recipes', { method: 'POST', body: JSON.stringify(data) }),
 
+  deleteRecipe: async (id: string) =>
+    apiFetch(`/inventory/recipes/${id}`, { method: 'DELETE' }),
+
   getWasteRecords: async () => apiFetch('/inventory/waste'),
 
   logWasteRecord: async (data: any) =>
     apiFetch('/inventory/waste', { method: 'POST', body: JSON.stringify(data) }),
+
+  getYourTargetForecast: async () => apiFetch('/inventory/your-target'),
 
   // Reviews
   getRatingsSummary: async () => apiFetch('/reviews/summary'),
@@ -206,6 +225,39 @@ export const api = {
 
   submitReview: async (data: { orderId: string; menuItemId: string; rating: number; comment?: string }) =>
     apiFetch('/reviews', { method: 'POST', body: JSON.stringify(data) }),
+
+  submitOrderFeedback: async (data: {
+    orderId: string;
+    overallRating: number;
+    foodQualityRating: number;
+    tasteRating: number;
+    packagingRating: number;
+    pickupExperienceRating: number;
+    comment?: string;
+    suggestions?: string;
+  }) => apiFetch('/reviews/order', { method: 'POST', body: JSON.stringify(data) }),
+
+  updateOrderFeedback: async (
+    orderId: string,
+    data: {
+      overallRating: number;
+      foodQualityRating: number;
+      tasteRating: number;
+      packagingRating: number;
+      pickupExperienceRating: number;
+      comment?: string;
+      suggestions?: string;
+    }
+  ) => apiFetch(`/reviews/order/${orderId}`, { method: 'PUT', body: JSON.stringify(data) }),
+
+  getMyOrderFeedback: async () => apiFetch('/reviews/order/my'),
+
+  getOrderFeedbackByOrder: async (orderId: string) => apiFetch(`/reviews/order/${orderId}`),
+
+  getOwnerOrderFeedback: async (params?: Record<string, string>) => {
+    const query = params ? new URLSearchParams(params).toString() : '';
+    return apiFetch(`/reviews/owner/feedback${query ? `?${query}` : ''}`);
+  },
 
   // Intelligence, Analytics & Audit
   getOverview: async () => apiFetch('/analytics/overview'),

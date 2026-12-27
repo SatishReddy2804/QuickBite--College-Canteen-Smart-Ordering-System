@@ -26,8 +26,12 @@ const createOrderSchema = z.object({
   items: z.array(orderItemInputSchema).min(1, 'Order must contain at least 1 item'),
   pickupPreference: z.enum(['ASAP', 'SCHEDULED']).default('ASAP'),
   pickupSlotId: z.string().optional(),
+  specialInstructions: z.string().max(500, 'Special instructions cannot exceed 500 characters').optional(),
   idempotencyKey: z.string().max(128).optional(),
 });
+
+const sanitizePlainText = (raw?: string): string =>
+  (raw || '').replace(/<[^>]*>/g, '').trim();
 
 // Strict Order Lifecycle State Machine
 const ALLOWED_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
@@ -64,11 +68,12 @@ export const createOrder = async (req: Request, res: Response) => {
   const idempotencyKey =
     parsed.idempotencyKey || (req.headers['idempotency-key'] as string | undefined);
 
-  // Prevent duplicate submissions with matching idempotencyKey
+  // Prevent duplicate submissions with matching idempotencyKey (ignore cancelled orders)
   if (idempotencyKey) {
     const existingOrder = await Order.findOne({
       'customer.userId': req.user.userId,
       idempotencyKey,
+      status: { $ne: 'CANCELLED' },
     });
     if (existingOrder) {
       return res.status(200).json({
@@ -145,7 +150,7 @@ export const createOrder = async (req: Request, res: Response) => {
       variableCostSnapshot: menuItem.variableCost || 0,
       quantity: itemInput.quantity,
       itemSubtotal,
-      customization: itemInput.customization?.trim() || '',
+      customization: sanitizePlainText(itemInput.customization),
     });
   }
 
@@ -227,6 +232,7 @@ export const createOrder = async (req: Request, res: Response) => {
       pickupPreference: parsed.pickupPreference,
       pickupSlotId: reservedSlotId,
       pickupSlot: pickupSlotInfo,
+      specialInstructions: sanitizePlainText(parsed.specialInstructions),
       kitchenPriorityScore,
       estimatedReadyTime,
       qrCodeToken,

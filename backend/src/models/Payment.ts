@@ -19,6 +19,18 @@ export interface IPayment extends Document {
   reconciliationStatus: 'UNRECONCILED' | 'VERIFIED' | 'SIMULATED' | 'REFUNDED' | 'FAILED';
   verifiedAt?: Date;
   failureReason?: string;
+  failureDiagnostics?: {
+    code?: string;
+    description?: string;
+    source?: string;
+    step?: string;
+    reason?: string;
+    paymentId?: string;
+    orderId?: string;
+    httpStatus?: number;
+    recordedAt?: Date;
+  };
+  settlementStatus: 'NOT_APPLICABLE' | 'PENDING_SETTLEMENT' | 'SETTLED';
   refundId?: string;
   refundAmount?: number;
   refundReason?: string;
@@ -58,6 +70,22 @@ const PaymentSchema = new Schema<IPayment>(
     },
     verifiedAt: { type: Date },
     failureReason: { type: String },
+    failureDiagnostics: {
+      code: String,
+      description: String,
+      source: String,
+      step: String,
+      reason: String,
+      paymentId: String,
+      orderId: String,
+      httpStatus: Number,
+      recordedAt: Date,
+    },
+    settlementStatus: {
+      type: String,
+      enum: ['NOT_APPLICABLE', 'PENDING_SETTLEMENT', 'SETTLED'],
+      default: 'NOT_APPLICABLE',
+    },
     refundId: { type: String },
     refundAmount: { type: Number },
     refundReason: { type: String },
