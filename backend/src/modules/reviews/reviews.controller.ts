@@ -6,6 +6,7 @@ import { OrderFeedback } from '../../models/OrderFeedback.js';
 import { Order } from '../../models/Order.js';
 import { MenuItem } from '../../models/MenuItem.js';
 import { recordAudit } from '../../services/audit.js';
+import { socketEvents } from '../../sockets/index.js';
 
 const sanitizeText = (raw?: string): string =>
   (raw || '').replace(/<[^>]*>/g, '').trim();
@@ -59,32 +60,72 @@ export const createReview = async (req: Request, res: Response) => {
     menuItemId: data.menuItemId,
   });
 
+  let savedReview: any;
+  let isUpdate = false;
+
   if (existing) {
+    isUpdate = true;
     existing.rating = data.rating;
-    existing.comment = data.comment?.trim();
+    existing.comment = sanitizeText(data.comment);
     await existing.save();
-    return res.json({ success: true, message: 'Review updated', review: existing });
+    savedReview = existing;
+  } else {
+    savedReview = await Review.create({
+      orderId: order._id,
+      customerId: req.user.userId,
+      menuItemId: data.menuItemId,
+      rating: data.rating,
+      comment: sanitizeText(data.comment),
+    });
   }
 
-  const review = await Review.create({
-    orderId: order._id,
-    customerId: req.user.userId,
-    menuItemId: data.menuItemId,
-    rating: data.rating,
-    comment: data.comment?.trim(),
-  });
+  // Compute authoritative rating aggregate for this menu item and broadcast via Socket.IO
+  const agg = await Review.aggregate([
+    { $match: { menuItemId: new mongoose.Types.ObjectId(data.menuItemId) } },
+    { $group: { _id: '$menuItemId', avgRating: { $avg: '$rating' }, count: { $sum: 1 } } },
+  ]);
+  const updatedAverageRating = agg[0] ? Math.round(agg[0].avgRating * 10) / 10 : data.rating;
+  const updatedReviewCount = agg[0] ? agg[0].count : 1;
 
   await recordAudit({
     actorId: req.user.userId,
     actorRole: 'CUSTOMER',
-    action: 'REVIEW_SUBMITTED',
+    action: isUpdate ? 'REVIEW_UPDATED' : 'REVIEW_SUBMITTED',
     entity: 'Review',
-    entityId: review._id.toString(),
+    entityId: savedReview._id.toString(),
     details: { menuItemId: data.menuItemId, rating: data.rating },
     req,
   });
 
-  res.status(201).json({ success: true, message: 'Thank you for your feedback!', review });
+  socketEvents.reviewCreated({
+    reviewId: savedReview._id.toString(),
+    menuItemId: data.menuItemId,
+    rating: savedReview.rating,
+    comment: savedReview.comment,
+    customerDisplayName: req.user.name || order.customer?.name || 'Verified Student',
+    verifiedPurchase: true,
+    createdAt: savedReview.createdAt || new Date(),
+    updatedAverageRating,
+    updatedReviewCount,
+  });
+
+  if (isUpdate) {
+    return res.json({
+      success: true,
+      message: 'Review updated',
+      review: savedReview,
+      updatedAverageRating,
+      updatedReviewCount,
+    });
+  }
+
+  res.status(201).json({
+    success: true,
+    message: 'Thank you for your feedback!',
+    review: savedReview,
+    updatedAverageRating,
+    updatedReviewCount,
+  });
 };
 
 export const getMenuReviews = async (req: Request, res: Response) => {
@@ -336,5 +377,98 @@ export const getOwnerOrderFeedback = async (req: Request, res: Response) => {
       distribution,
     },
     feedbacks,
+  });
+};
+
+export const getEligibleOrdersForItemReview = async (req: Request, res: Response) => {
+  if (!req.user) {
+    return res.status(401).json({ success: false, error: 'Authentication required' });
+  }
+
+  const menuItemId = String(req.params.menuItemId || '');
+  if (!mongoose.Types.ObjectId.isValid(menuItemId)) {
+    return res.status(400).json({ success: false, error: 'Invalid menuItemId' });
+  }
+
+  const [orders, existingReviews] = await Promise.all([
+    Order.find({
+      'customer.userId': req.user.userId,
+      status: 'COMPLETED',
+      'items.menuItemId': new mongoose.Types.ObjectId(menuItemId),
+    })
+      .select('_id orderNumber createdAt')
+      .sort({ createdAt: -1 })
+      .limit(20)
+      .lean(),
+    Review.find({
+      customerId: req.user.userId,
+      menuItemId: new mongoose.Types.ObjectId(menuItemId),
+    })
+      .select('orderId rating comment')
+      .lean(),
+  ]);
+
+  const reviewByOrderId = new Map<string, any>();
+  existingReviews.forEach((r: any) => reviewByOrderId.set(r.orderId.toString(), r));
+
+  const eligibleOrders = orders.map((o: any) => {
+    const existing = reviewByOrderId.get(o._id.toString());
+    return {
+      orderId: o._id.toString(),
+      orderNumber: o.orderNumber,
+      createdAt: o.createdAt,
+      existingReview: existing
+        ? { rating: existing.rating, comment: existing.comment || '' }
+        : null,
+    };
+  });
+
+  res.json({ success: true, eligibleOrders });
+};
+
+export const getOwnerItemReviews = async (req: Request, res: Response) => {
+  const { menuItemId, rating, search, startDate, endDate } = req.query as Record<
+    string,
+    string | undefined
+  >;
+
+  const filter: any = {};
+  if (menuItemId && menuItemId !== 'ALL' && mongoose.Types.ObjectId.isValid(menuItemId)) {
+    filter.menuItemId = new mongoose.Types.ObjectId(menuItemId);
+  }
+  if (rating && rating !== 'ALL') {
+    const r = Number(rating);
+    if (r >= 1 && r <= 5) filter.rating = r;
+  }
+  if (startDate || endDate) {
+    filter.createdAt = {};
+    if (startDate) filter.createdAt.$gte = new Date(`${startDate}T00:00:00.000Z`);
+    if (endDate) filter.createdAt.$lte = new Date(`${endDate}T23:59:59.999Z`);
+  }
+  if (search && search.trim()) {
+    const q = search.trim();
+    filter.comment = { $regex: q, $options: 'i' };
+  }
+
+  const reviews = await Review.find(filter)
+    .populate('menuItemId', 'name price category')
+    .populate('customerId', 'name')
+    .sort({ createdAt: -1 })
+    .limit(200)
+    .lean();
+
+  const totalCount = reviews.length;
+  const averageRating =
+    totalCount > 0
+      ? Math.round((reviews.reduce((s: number, r: any) => s + r.rating, 0) / totalCount) * 10) / 10
+      : 0;
+
+  res.json({
+    success: true,
+    summary: {
+      totalCount,
+      averageRating,
+    },
+    reviews,
   });
 };

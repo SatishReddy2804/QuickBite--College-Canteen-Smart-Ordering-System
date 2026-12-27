@@ -223,6 +223,9 @@ export const api = {
 
   getMenuReviews: async (menuItemId: string) => apiFetch(`/reviews/menu/${menuItemId}`),
 
+  getEligibleOrdersForItemReview: async (menuItemId: string) =>
+    apiFetch(`/reviews/eligible-orders/${menuItemId}`),
+
   submitReview: async (data: { orderId: string; menuItemId: string; rating: number; comment?: string }) =>
     apiFetch('/reviews', { method: 'POST', body: JSON.stringify(data) }),
 
@@ -257,6 +260,11 @@ export const api = {
   getOwnerOrderFeedback: async (params?: Record<string, string>) => {
     const query = params ? new URLSearchParams(params).toString() : '';
     return apiFetch(`/reviews/owner/feedback${query ? `?${query}` : ''}`);
+  },
+
+  getOwnerItemReviews: async (params?: Record<string, string>) => {
+    const query = params ? new URLSearchParams(params).toString() : '';
+    return apiFetch(`/reviews/owner/item-reviews${query ? `?${query}` : ''}`);
   },
 
   // Intelligence, Analytics & Audit

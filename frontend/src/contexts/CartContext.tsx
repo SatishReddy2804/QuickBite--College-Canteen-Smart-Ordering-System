@@ -22,6 +22,8 @@ interface CartContextType {
   directSubtotal: number;
   directTax: number;
   directTotal: number;
+  directSpecialInstructions: string;
+  setDirectSpecialInstructions: (notes: string) => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -57,6 +59,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return saved ? JSON.parse(saved) : null;
   });
 
+  const [directSpecialInstructions, setDirectSpecialInstructionsState] = useState<string>(() => {
+    return sessionStorage.getItem('quickbite_direct_notes') || '';
+  });
+
   useEffect(() => {
     localStorage.setItem('quickbite_cart', JSON.stringify(items));
   }, [items]);
@@ -73,8 +79,20 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [directItem]);
 
+  useEffect(() => {
+    if (directSpecialInstructions) {
+      sessionStorage.setItem('quickbite_direct_notes', directSpecialInstructions);
+    } else {
+      sessionStorage.removeItem('quickbite_direct_notes');
+    }
+  }, [directSpecialInstructions]);
+
   const setSpecialInstructions = (notes: string) => {
     setSpecialInstructionsState(notes.slice(0, 500));
+  };
+
+  const setDirectSpecialInstructions = (notes: string) => {
+    setDirectSpecialInstructionsState(notes.slice(0, 500));
   };
 
   const addItem = (item: MenuItem, quantity = 1, customization = '') => {
@@ -132,7 +150,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const clearDirectCheckout = () => {
     setDirectItem(null);
-    setSpecialInstructionsState('');
+    setDirectSpecialInstructionsState('');
   };
 
   const { subtotal, tax, total } = computeTotals(items);
@@ -162,6 +180,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         directSubtotal: directTotals.subtotal,
         directTax: directTotals.tax,
         directTotal: directTotals.total,
+        directSpecialInstructions,
+        setDirectSpecialInstructions,
       }}
     >
       {children}

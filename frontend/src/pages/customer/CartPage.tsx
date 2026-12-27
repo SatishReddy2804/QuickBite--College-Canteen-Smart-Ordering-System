@@ -43,6 +43,8 @@ export const CartPage: React.FC = () => {
     directSubtotal,
     directTax,
     directTotal,
+    directSpecialInstructions,
+    setDirectSpecialInstructions,
   } = useCart();
   const { isAuthenticated, user } = useAuth();
   const { socket } = useSocket();
@@ -54,6 +56,8 @@ export const CartPage: React.FC = () => {
   const activeSubtotal = isDirectMode ? directSubtotal : subtotal;
   const activeTax = isDirectMode ? directTax : tax;
   const activeTotal = isDirectMode ? directTotal : total;
+  const activeNotes = isDirectMode ? directSpecialInstructions : specialInstructions;
+  const setActiveNotes = isDirectMode ? setDirectSpecialInstructions : setSpecialInstructions;
 
   const [pickupPreference, setPickupPreference] = useState<'ASAP' | 'SCHEDULED'>('ASAP');
   const [pickupSlots, setPickupSlots] = useState<PickupSlot[]>([]);
@@ -188,7 +192,7 @@ export const CartPage: React.FC = () => {
         })),
         pickupPreference,
         pickupSlotId: pickupPreference === 'SCHEDULED' ? selectedSlotId : undefined,
-        specialInstructions: specialInstructions.trim() || undefined,
+        specialInstructions: activeNotes.trim() || undefined,
       };
 
       const orderRes = await api.createOrder(orderPayload, idempotencyKeyRef.current);
@@ -544,14 +548,14 @@ export const CartPage: React.FC = () => {
                 <MessageSquare className="w-4 h-4 text-brand-emerald" /> Special Instructions / Order Notes
               </h2>
               <span className="text-[11px] font-mono text-slate-400">
-                {specialInstructions.length}/500
+                {activeNotes.length}/500
               </span>
             </div>
             <textarea
               rows={2}
               maxLength={500}
-              value={specialInstructions}
-              onChange={(e) => setSpecialInstructions(e.target.value)}
+              value={activeNotes}
+              onChange={(e) => setActiveNotes(e.target.value)}
               placeholder="e.g., Less spicy, no onions, extra sauce, pack separately, prepare fresh..."
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-navy/20"
             />

@@ -21,5 +21,6 @@ const ReviewSchema = new Schema<IReview>(
 );
 
 ReviewSchema.index({ customerId: 1, menuItemId: 1 });
+ReviewSchema.index({ orderId: 1, customerId: 1, menuItemId: 1 }, { unique: true });
 
 export const Review = mongoose.model<IReview>('Review', ReviewSchema);

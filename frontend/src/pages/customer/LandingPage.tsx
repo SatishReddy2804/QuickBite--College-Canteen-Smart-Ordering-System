@@ -43,9 +43,26 @@ export const LandingPage: React.FC = () => {
 
   // Item Detail Modal
   const [detailItem, setDetailItem] = useState<MenuItem | null>(null);
+  const detailItemRef = React.useRef<MenuItem | null>(null);
+  detailItemRef.current = detailItem;
   const [detailReviews, setDetailReviews] = useState<any[]>([]);
   const [detailNote, setDetailNote] = useState<string>('');
   const [detailQty, setDetailQty] = useState<number>(1);
+  const [eligibleOrders, setEligibleOrders] = useState<
+    Array<{
+      orderId: string;
+      orderNumber: string;
+      createdAt: string;
+      existingReview: { rating: number; comment: string } | null;
+    }>
+  >([]);
+  const [eligibleLoading, setEligibleLoading] = useState(false);
+  const [selectedReviewOrderId, setSelectedReviewOrderId] = useState('');
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+  const [reviewSuccess, setReviewSuccess] = useState<string | null>(null);
 
   const fetchData = async () => {
     try {
@@ -113,12 +130,68 @@ export const LandingPage: React.FC = () => {
       );
     };
 
+    const onReviewCreated = (payload: {
+      reviewId: string;
+      menuItemId: string;
+      rating: number;
+      comment: string;
+      customerDisplayName: string;
+      verifiedPurchase: boolean;
+      createdAt: string;
+      updatedAverageRating: number;
+      updatedReviewCount: number;
+    }) => {
+      if (!payload?.menuItemId) return;
+      setRatingsMap((prev) => ({
+        ...prev,
+        [payload.menuItemId]: {
+          avgRating: payload.updatedAverageRating,
+          reviewCount: payload.updatedReviewCount,
+        },
+      }));
+
+      if (detailItemRef.current?._id === payload.menuItemId) {
+        setDetailReviews((prev) => {
+          const entry = {
+            _id: payload.reviewId,
+            menuItemId: payload.menuItemId,
+            rating: payload.rating,
+            comment: payload.comment,
+            createdAt: payload.createdAt,
+            customerId: { name: payload.customerDisplayName || 'Student' },
+          };
+          const existingIdx = prev.findIndex((r) => r._id === payload.reviewId);
+          if (existingIdx >= 0) {
+            const copy = [...prev];
+            copy[existingIdx] = entry;
+            return copy;
+          }
+          return [entry, ...prev];
+        });
+      }
+    };
+
+    const onConnect = async () => {
+      await fetchData();
+      if (detailItemRef.current?._id) {
+        try {
+          const res = await api.getMenuReviews(detailItemRef.current._id);
+          if (res.success && res.reviews) {
+            setDetailReviews(res.reviews);
+          }
+        } catch {
+          // Ignore reconnect review refresh failure
+        }
+      }
+    };
+
     socket.on('menu:item:created', onCreated);
     socket.on('menu:item:updated', onUpdated);
     socket.on('menu:item:availability_changed', onAvail);
     socket.on('menu:item:deleted', onDeleted);
     socket.on('canteen:status_changed', onCanteenStatus);
-    socket.on('connect', fetchData);
+    socket.on('review:created', onReviewCreated);
+    socket.on('connect', onConnect);
 
     return () => {
       socket.off('menu:item:created', onCreated);
@@ -126,19 +199,20 @@ export const LandingPage: React.FC = () => {
       socket.off('menu:item:availability_changed', onAvail);
       socket.off('menu:item:deleted', onDeleted);
       socket.off('canteen:status_changed', onCanteenStatus);
-      socket.off('connect', fetchData);
+      socket.off('review:created', onReviewCreated);
+      socket.off('connect', onConnect);
     };
   }, [socket]);
 
   const handleAddToCart = (item: MenuItem, qty = 1, note?: string) => {
-    if (item.isSoldOut || !item.isAvailable) return;
+    if (item.isSoldOut || !item.isAvailable || item.stockStatus === 'OUT_OF_STOCK') return;
     addItem(item, qty, note);
     setAddedNotice(`Added ${qty}x "${item.name}" to cart`);
     setTimeout(() => setAddedNotice(null), 2500);
   };
 
   const handleOrderNow = (item: MenuItem, qty = 1, note?: string) => {
-    if (item.isSoldOut || !item.isAvailable) return;
+    if (item.isSoldOut || !item.isAvailable || item.stockStatus === 'OUT_OF_STOCK') return;
     startDirectCheckout(item, qty, note);
     navigate('/cart?mode=direct');
   };
@@ -162,13 +236,104 @@ export const LandingPage: React.FC = () => {
     setDetailNote('');
     setDetailQty(1);
     setDetailReviews([]);
-    try {
-      const res = await api.getMenuReviews(item._id);
-      if (res.success && res.reviews) {
-        setDetailReviews(res.reviews);
+    setEligibleOrders([]);
+    setSelectedReviewOrderId('');
+    setReviewRating(5);
+    setReviewComment('');
+    setReviewError(null);
+    setReviewSuccess(null);
+
+    const loadReviewsPromise = api
+      .getMenuReviews(item._id)
+      .then((res) => {
+        if (res.success && res.reviews) {
+          setDetailReviews(res.reviews);
+        }
+      })
+      .catch(() => {
+        // Ignore transient review load failures
+      });
+
+    if (isAuthenticated) {
+      setEligibleLoading(true);
+      try {
+        const [, eligRes] = await Promise.all([
+          loadReviewsPromise,
+          api.getEligibleOrdersForItemReview(item._id).catch(() => null),
+        ]);
+        if (eligRes?.success && Array.isArray(eligRes.eligibleOrders)) {
+          setEligibleOrders(eligRes.eligibleOrders);
+          if (eligRes.eligibleOrders.length > 0) {
+            const first = eligRes.eligibleOrders[0];
+            setSelectedReviewOrderId(first.orderId);
+            if (first.existingReview) {
+              setReviewRating(first.existingReview.rating);
+              setReviewComment(first.existingReview.comment || '');
+            }
+          }
+        }
+      } finally {
+        setEligibleLoading(false);
       }
-    } catch {
-      // Ignore transient review load failures
+    } else {
+      await loadReviewsPromise;
+    }
+  };
+
+  const handleSubmitItemReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!detailItem || !selectedReviewOrderId) return;
+    setReviewError(null);
+    setReviewSuccess(null);
+    setReviewSubmitting(true);
+    try {
+      const res = await api.submitReview({
+        orderId: selectedReviewOrderId,
+        menuItemId: detailItem._id,
+        rating: reviewRating,
+        comment: reviewComment.trim() || undefined,
+      });
+      if (!res.success) {
+        setReviewError(res.message || 'Could not submit review.');
+        return;
+      }
+
+      if (res.review) {
+        setDetailReviews((prev) => {
+          const entry = res.review;
+          const idx = prev.findIndex((r) => r._id === entry._id);
+          if (idx >= 0) {
+            const copy = [...prev];
+            copy[idx] = entry;
+            return copy;
+          }
+          return [entry, ...prev];
+        });
+      }
+      if (typeof res.updatedAverageRating === 'number' && typeof res.updatedReviewCount === 'number') {
+        setRatingsMap((prev) => ({
+          ...prev,
+          [detailItem._id]: {
+            avgRating: res.updatedAverageRating,
+            reviewCount: res.updatedReviewCount,
+          },
+        }));
+      }
+      setEligibleOrders((prev) =>
+        prev.map((eo) =>
+          eo.orderId === selectedReviewOrderId
+            ? {
+                ...eo,
+                existingReview: { rating: reviewRating, comment: reviewComment.trim() },
+              }
+            : eo
+        )
+      );
+      setReviewSuccess('Thank you! Your verified review has been saved.');
+    } catch (err: any) {
+      setReviewError(err?.message || 'Failed to submit review.');
+    } finally {
+      setReviewSubmitting(false);
     }
   };
 
@@ -529,7 +694,7 @@ export const LandingPage: React.FC = () => {
                             e.stopPropagation();
                             handleAddToCart(item);
                           }}
-                          disabled={item.isSoldOut || !item.isAvailable}
+                          disabled={item.isSoldOut || !item.isAvailable || item.stockStatus === 'OUT_OF_STOCK'}
                           className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-brand-navy hover:text-white hover:border-brand-navy text-slate-700 text-xs font-bold transition-all flex items-center gap-1 shadow-xs active:scale-95 disabled:opacity-40 disabled:pointer-events-none"
                         >
                           <Plus className="w-3.5 h-3.5" /> Add to Cart
@@ -539,7 +704,7 @@ export const LandingPage: React.FC = () => {
                             e.stopPropagation();
                             handleOrderNow(item);
                           }}
-                          disabled={item.isSoldOut || !item.isAvailable}
+                          disabled={item.isSoldOut || !item.isAvailable || item.stockStatus === 'OUT_OF_STOCK'}
                           className="px-3.5 py-2 rounded-xl bg-brand-emerald hover:bg-emerald-700 text-white text-xs font-bold transition-all flex items-center gap-1 shadow-sm active:scale-95 disabled:opacity-40 disabled:pointer-events-none"
                         >
                           <Zap className="w-3.5 h-3.5" /> Order Now
@@ -636,18 +801,28 @@ export const LandingPage: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  disabled={detailItem.isSoldOut || !detailItem.isAvailable}
+                  disabled={
+                    detailItem.isSoldOut ||
+                    !detailItem.isAvailable ||
+                    detailItem.stockStatus === 'OUT_OF_STOCK'
+                  }
                   onClick={() => {
                     handleAddToCart(detailItem, detailQty, detailNote.trim() || undefined);
                     setDetailItem(null);
                   }}
                   className="flex-1 py-2.5 px-3 rounded-xl bg-brand-navy hover:bg-brand-midnight text-white text-xs font-bold disabled:opacity-40"
                 >
-                  {detailItem.isSoldOut || !detailItem.isAvailable ? 'Sold Out' : 'Add to Cart'}
+                  {detailItem.isSoldOut || !detailItem.isAvailable || detailItem.stockStatus === 'OUT_OF_STOCK'
+                    ? 'Sold Out'
+                    : 'Add to Cart'}
                 </button>
                 <button
                   type="button"
-                  disabled={detailItem.isSoldOut || !detailItem.isAvailable}
+                  disabled={
+                    detailItem.isSoldOut ||
+                    !detailItem.isAvailable ||
+                    detailItem.stockStatus === 'OUT_OF_STOCK'
+                  }
                   onClick={() => {
                     const note = detailNote.trim() || undefined;
                     setDetailItem(null);
@@ -657,6 +832,110 @@ export const LandingPage: React.FC = () => {
                 >
                   <Zap className="w-3.5 h-3.5" /> Order Now
                 </button>
+              </div>
+
+              {/* Write a Review (Verified Completed Purchases) */}
+              <div className="pt-3 border-t border-slate-100 space-y-2.5">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Write a Review
+                </h4>
+                {!isAuthenticated ? (
+                  <p className="text-xs text-slate-500 bg-slate-50 px-3 py-2 rounded-xl">
+                    Sign in and complete an order containing {detailItem.name} to leave a verified review.
+                  </p>
+                ) : eligibleLoading ? (
+                  <p className="text-xs text-slate-400">Checking your completed orders...</p>
+                ) : eligibleOrders.length === 0 ? (
+                  <p className="text-xs text-slate-500 bg-slate-50 px-3 py-2 rounded-xl">
+                    Reviews are unlocked once you complete an order containing {detailItem.name}.
+                  </p>
+                ) : (
+                  <form onSubmit={handleSubmitItemReview} className="space-y-2.5 bg-slate-50/80 p-3 rounded-2xl border border-slate-100">
+                    {eligibleOrders.length > 1 && (
+                      <div>
+                        <label className="text-[11px] font-semibold text-slate-600 block mb-1">
+                          Select Completed Order
+                        </label>
+                        <select
+                          value={selectedReviewOrderId}
+                          onChange={(e) => {
+                            const nextId = e.target.value;
+                            setSelectedReviewOrderId(nextId);
+                            const found = eligibleOrders.find((eo) => eo.orderId === nextId);
+                            if (found?.existingReview) {
+                              setReviewRating(found.existingReview.rating);
+                              setReviewComment(found.existingReview.comment || '');
+                            } else {
+                              setReviewRating(5);
+                              setReviewComment('');
+                            }
+                            setReviewError(null);
+                            setReviewSuccess(null);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-800"
+                        >
+                          {eligibleOrders.map((eo) => (
+                            <option key={eo.orderId} value={eo.orderId}>
+                              #{eo.orderNumber} · {new Date(eo.createdAt).toLocaleDateString()}
+                              {eo.existingReview ? ' (Reviewed)' : ''}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-semibold text-slate-600">Your Rating</span>
+                      <div className="flex items-center gap-1">
+                        {[1, 2, 3, 4, 5].map((starVal) => (
+                          <button
+                            key={starVal}
+                            type="button"
+                            onClick={() => setReviewRating(starVal)}
+                            aria-label={`Rate ${starVal} stars`}
+                            className="p-0.5 transition-transform hover:scale-110"
+                          >
+                            <Star
+                              className={`w-4 h-4 ${
+                                starVal <= reviewRating
+                                  ? 'fill-amber-400 text-amber-400'
+                                  : 'text-slate-300'
+                              }`}
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <textarea
+                        rows={2}
+                        maxLength={400}
+                        value={reviewComment}
+                        onChange={(e) => setReviewComment(e.target.value)}
+                        placeholder={`How was your ${detailItem.name}?`}
+                        className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 resize-none"
+                      />
+                      <div className="flex items-center justify-between mt-1">
+                        <span className="text-[10px] text-slate-400">{reviewComment.length}/400</span>
+                        <button
+                          type="submit"
+                          disabled={reviewSubmitting}
+                          className="px-3 py-1.5 rounded-lg bg-brand-navy hover:bg-brand-midnight text-white text-xs font-bold disabled:opacity-50"
+                        >
+                          {reviewSubmitting
+                            ? 'Saving...'
+                            : eligibleOrders.find((eo) => eo.orderId === selectedReviewOrderId)?.existingReview
+                            ? 'Update Review'
+                            : 'Submit Review'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {reviewError && <p className="text-[11px] text-rose-600 font-semibold">{reviewError}</p>}
+                    {reviewSuccess && <p className="text-[11px] text-emerald-700 font-semibold">{reviewSuccess}</p>}
+                  </form>
+                )}
               </div>
 
               {/* Real Customer Reviews */}

@@ -3,6 +3,8 @@ import {
   createReview,
   getMenuReviews,
   getAllRatingsSummary,
+  getEligibleOrdersForItemReview,
+  getOwnerItemReviews,
   submitOrderFeedback,
   updateOrderFeedback,
   getMyOrderFeedback,
@@ -15,6 +17,7 @@ const router = Router();
 
 router.get('/summary', getAllRatingsSummary);
 router.get('/menu/:menuItemId', getMenuReviews);
+router.get('/eligible-orders/:menuItemId', authenticate, getEligibleOrdersForItemReview);
 router.post('/', authenticate, createReview);
 
 // Order-specific feedback
@@ -23,7 +26,8 @@ router.get('/order/:orderId', authenticate, getOrderFeedbackByOrder);
 router.post('/order', authenticate, submitOrderFeedback);
 router.put('/order/:orderId', authenticate, updateOrderFeedback);
 
-// Owner feedback management
+// Owner feedback & item review management
 router.get('/owner/feedback', authenticate, requireRole('OWNER'), getOwnerOrderFeedback);
+router.get('/owner/item-reviews', authenticate, requireRole('OWNER'), getOwnerItemReviews);
 
 export default router;

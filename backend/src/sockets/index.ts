@@ -178,4 +178,19 @@ export const socketEvents = {
   canteenStatusChanged: (status: { isOpen: boolean; effectivelyOpen?: boolean; closureMessage?: string }) => {
     io?.emit('canteen:status_changed', status);
   },
+
+  // Public Item Review Sync (no private emails/JWTs/order details exposed)
+  reviewCreated: (payload: {
+    reviewId: string;
+    menuItemId: string;
+    rating: number;
+    comment?: string;
+    customerDisplayName: string;
+    verifiedPurchase: boolean;
+    createdAt: Date | string;
+    updatedAverageRating: number | null;
+    updatedReviewCount: number;
+  }) => {
+    io?.emit('review:created', payload);
+  },
 };
