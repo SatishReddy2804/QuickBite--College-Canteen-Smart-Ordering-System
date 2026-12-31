@@ -1,541 +1,461 @@
-<div align="center">
+<div align="center">QuickBite
+College Canteen Smart Ordering System
+Smart Ordering. Faster Service. Better Campus Dining.
 
-<<<<<<< HEAD
-# QuickBite – College Canteen Smart Ordering System
+A full-stack campus food-ordering and canteen-operations platform with separate customer and owner experiences, live order updates, kitchen workflows, inventory controls, payment handling, and data-driven operational intelligence.
 
-### *Smart Ordering. Faster Service. Better Campus Dining.*
 
-A real-time college canteen ordering and management platform connecting students with canteen operations through synchronized Customer and Owner portals, digital payments, live kitchen workflows, and data-driven demand intelligence.
 
-<br/>
+</div>Contents
+- Overview
+- Problem and Solution
+- Product Capabilities
+  - Customer Portal
+  - Owner Portal
+  - Kitchen and Queue Operations
+  - Inventory and Waste Management
+  - Payments and Financial Operations
+- AI and Data Intelligence
+  - Demand Forecasting
+  - Smart Picks Recommendations
+  - Preparation Planner and Restocking
+  - Queue Intelligence
+- System Architecture
+- Customer and Owner Workflows
+- Real-Time Communication
+- Data Model
+- Technology Stack
+- API Reference
+- Repository Structure
+- Local Development
+- Environment Configuration
+- Docker
+- Deployment
+- Testing
+- Security Notes
+- Project Documentation
+- Potential Improvements
+- Contributing
+- License
+Overview
+QuickBite is a college canteen smart ordering and management system. It brings the customer-facing food-ordering experience and the canteen's operational workflows into one application.
 
-[![Live Application](https://img.shields.io/badge/Live_App-quickbite4clg.netlify.app-10B981?style=for-the-badge&logo=netlify&logoColor=white)](https://quickbite4clg.netlify.app)
-[![Backend API](https://img.shields.io/badge/Backend_API-Render-46E3B7?style=for-the-badge&logo=render&logoColor=0B132B)](https://quickbite-college-canteen-smart-ordering.onrender.com)
-[![GitHub Repository](https://img.shields.io/badge/GitHub-QuickBite-0B132B?style=for-the-badge&logo=github&logoColor=white)](https://github.com/SatishReddy2804/QuickBite--College-Canteen-Smart-Ordering-System)
-[![GitHub Last Commit](https://img.shields.io/github/last-commit/SatishReddy2804/QuickBite--College-Canteen-Smart-Ordering-System?style=for-the-badge&color=059669&logo=git&logoColor=white)](https://github.com/SatishReddy2804/QuickBite--College-Canteen-Smart-Ordering-System/commits)
-[![GitHub Stars](https://img.shields.io/github/stars/SatishReddy2804/QuickBite--College-Canteen-Smart-Ordering-System?style=for-the-badge&color=F59E0B&logo=github&logoColor=white)](https://github.com/SatishReddy2804/QuickBite--College-Canteen-Smart-Ordering-System/stargazers)
-[![GitHub Issues](https://img.shields.io/github/issues/SatishReddy2804/QuickBite--College-Canteen-Smart-Ordering-System?style=for-the-badge&color=3A506B&logo=github&logoColor=white)](https://github.com/SatishReddy2804/QuickBite--College-Canteen-Smart-Ordering-System/issues)
-
-<br/>
-
-**Frontend**
-
-![React](https://img.shields.io/badge/React-18.3.1-61DAFB?style=for-the-badge&logo=react&logoColor=0B132B)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.7.3-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-6.0.7-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4.17-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
-![React Router](https://img.shields.io/badge/React_Router-7.1.3-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white)
-![Recharts](https://img.shields.io/badge/Recharts-2.15.0-22B5BF?style=for-the-badge&logo=chartdotjs&logoColor=white)
-
-**Backend & Real-Time**
-
-![Node.js](https://img.shields.io/badge/Node.js-20_Alpine-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
-![Express.js](https://img.shields.io/badge/Express.js-4.21.2-000000?style=for-the-badge&logo=express&logoColor=white)
-![Socket.IO](https://img.shields.io/badge/Socket.IO-4.8.1-010101?style=for-the-badge&logo=socketdotio&logoColor=white)
-![Zod](https://img.shields.io/badge/Zod-3.24.1-3E67B1?style=for-the-badge&logo=zod&logoColor=white)
-![JWT](https://img.shields.io/badge/JWT-9.0.2-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
-
-**Database, Payments & AI/ML**
-
-![MongoDB](https://img.shields.io/badge/MongoDB-Atlas_%2F_7.0-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
-![Mongoose](https://img.shields.io/badge/Mongoose-8.9.5-880000?style=for-the-badge&logo=mongoose&logoColor=white)
-![Razorpay](https://img.shields.io/badge/Razorpay-2.9.8-0C2451?style=for-the-badge&logo=razorpay&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-%3E%3D0.115.0-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-%3E%3D1.5.0-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
-
-**DevOps & Cloud Hosting**
-
-![Docker](https://img.shields.io/badge/Docker-Multi--Service-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![Netlify](https://img.shields.io/badge/Netlify-Frontend-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)
-![Render](https://img.shields.io/badge/Render-Backend_%26_ML-46E3B7?style=for-the-badge&logo=render&logoColor=0B132B)
-
-<br/>
-
-[Live Application](https://quickbite4clg.netlify.app) · [GitHub Repository](https://github.com/SatishReddy2804/QuickBite--College-Canteen-Smart-Ordering-System) · [Backend API](https://quickbite-college-canteen-smart-ordering.onrender.com) · [API Reference](#k-api-architecture) · [Local Setup](#m-installation-and-local-setup)
-=======
-# QuickBite
-
-### Smart Ordering. Less Waiting. Better Dining.
-
-A full-stack smart college canteen platform with separate customer and owner portals. QuickBite combines digital menu browsing, ordering, kitchen operations, live updates, inventory workflows, payment integration, and data-informed canteen planning.
-
-[![Live Application](https://img.shields.io/badge/Live%20Application-Open-16A34A?style=for-the-badge&logo=netlify&logoColor=white)](https://quickbite4clg.netlify.app)
-[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/SatishReddy2804/QuickBite--College-Canteen-Smart-Ordering-System)
-[![Backend](https://img.shields.io/badge/Backend-Render-5B3DF5?style=for-the-badge&logo=render&logoColor=white)](https://quickbite-college-canteen-smart-ordering.onrender.com)
-
-![React](https://img.shields.io/badge/React-18.3.1-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.9.3-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-20-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
-![Express](https://img.shields.io/badge/Express-4.22.3-000000?style=for-the-badge&logo=express&logoColor=white)
-![Mongoose](https://img.shields.io/badge/Mongoose-8.24.8-880000?style=for-the-badge&logo=mongoose&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-%3E%3D0.115-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
->>>>>>> d3742f75ec707820c40f5c930935afe7c48a390b
-
-</div>
-
----
-
-<<<<<<< HEAD
-## B. Project Overview
-
-**QuickBite – College Canteen Smart Ordering System** is a full-stack campus dining and operations platform built to replace manual, queue-heavy college canteen counters with a synchronized digital workflow.
-
-The platform is architected around **two distinct, role-isolated portals** sharing a single Node.js/Express REST API, MongoDB database, Socket.IO real-time layer, and Python FastAPI ML microservice:
-
-- **Customer Portal** — Enables students and campus members to register, browse live menus by category and dietary preference, customize cart items, schedule pickup slots or order ASAP, pay digitally via Razorpay or at the counter, track preparation stages in real time, present QR pickup tokens, and rate completed meals.
-- **Owner Portal** — Equips canteen administrators and kitchen staff with an integrated command center: live order management, a touch-friendly Kitchen Display System (KDS), multi-factor queue prioritization, menu & availability toggles, ingredient inventory & recipe mapping, payment & refund reconciliation, sales CSV exports, audit logs, canteen operating schedules, and ML-backed demand forecasting.
-=======
-## Contents
-
-- [Overview](#project-overview)
-- [Problem and Solution](#problem-and-solution)
-- [Features and Modules](#features-and-modules)
-- [Technology Stack](#technology-stack)
-- [Architecture and Workflows](#architecture-and-workflows)
-- [Database](#database-architecture)
-- [API Reference](#api-reference)
-- [Project Structure](#project-structure)
-- [Local Setup](#local-development-setup)
-- [Docker](#docker-setup)
-- [Deployment](#production-deployment)
-- [Environment Variables](#environment-variables)
-- [Testing and Status](#testing-and-implementation-status)
-- [Documentation](#project-documentation)
-- [Security](#security)
-- [Contributing](#contributing)
-- [License](#license)
-
-## Project Overview
-
-QuickBite digitizes the day-to-day experience of a college canteen. Customers use the public portal to explore food items, filter by category or dietary type, build a cart, submit orders, choose an available pickup option, and follow order progress. Canteen owners use a protected operations portal to manage the menu, monitor orders, coordinate kitchen preparation, manage ingredients, review payments, and understand sales and demand signals.
-
-The system has three cooperating parts:
-
-- **Frontend:** React and TypeScript customer and owner experiences.
-- **Backend:** Node.js, Express, and TypeScript API for authentication, business rules, persistence, payments, and real-time events.
-- **Intelligence service:** Python and FastAPI service for demand forecasting, food recommendations, and a workload-based queue-estimate endpoint.
-
-QuickBite is intended for students and other canteen customers, canteen owners, and kitchen staff who need a shared view of orders and operations.
-
-## Problem and Solution
-
-Traditional campus canteens often depend on counter ordering and manual coordination. Customers may not know which items are available, while owners may have limited visibility into order queues, ingredient levels, preparation requirements, and sales patterns.
-
-| Canteen challenge | QuickBite capability |
-|---|---|
-| Counter-based menu discovery | Digital menu, categories, search, and dietary filters |
-| Unclear item availability | Owner-controlled availability and sold-out updates broadcast to connected clients |
-| Manual order coordination | Centralized order management and owner order workspace |
-| Limited order visibility | Customer order history, order details, and live status events |
-| Kitchen workload coordination | Kitchen Display System views and priority-based queue |
-| Scheduled pickup coordination | Pickup windows with capacity-aware reservation logic |
-| Ingredient tracking | Inventory, recipes, stock movements, and reservation/consumption workflows |
-| Limited demand insight | Historical-sales forecasting, recommendation scoring, and preparation suggestions |
-| Limited operational visibility | Sales reports, profitability summaries, payment records, and audit history |
-
-## Features and Modules
-
-### Customer Portal
-
+The platform is organized around two role-based portals:
+Portal	Primary users	Main purpose
+Customer	Students, faculty, and campus visitors	Browse available food, place orders, select pickup options, pay, and follow order progress.
+Owner	Canteen owner and authorized operators	Manage the menu, orders, kitchen queue, inventory, recipes, payments, reports, and operating status.
+The application uses a React and TypeScript frontend, an Express and Node.js API, MongoDB persistence, Socket.IO events, and a Python FastAPI intelligence service. The backend also contains deterministic fallback calculations for selected intelligence workflows when the Python service is unavailable.
+Problem and Solution
+Campus canteens often rely on walk-up ordering and disconnected manual processes. During busy meal periods this can create queues, uncertainty about availability, coordination overhead, and limited visibility into stock and demand.
+Traditional challenge	QuickBite capability	Practical value
+Customers wait to place an order	Digital menu and online ordering	Customers can browse and submit orders before reaching the counter.
+Customers cannot easily follow preparation progress	Order tracking and Socket.IO updates	Order status can be reflected in the customer experience in real time.
+Kitchen staff need a shared view of incoming work	Kitchen Display System and queue view	Orders are presented in an operational workspace.
+Stock is difficult to track alongside orders	Ingredient and direct-stock tracking	Operators can review quantities, movements, and stock warnings.
+Recipes and ingredient requirements are disconnected	Recipe-to-menu-item mapping	Recipe requirements can inform stock capability and reservation.
+Demand and waste are hard to compare	Forecasting, preparation suggestions, and waste records	Owners can use recorded history to support preparation decisions.
+Sales and payment information is spread across workflows	Payment workspace and sales reports	Owners can review payment and sales information in one portal.
+Product Capabilities
+Customer Portal
+The customer experience includes:
 - Customer registration and login.
-- Menu and category browsing, item search, and dietary filtering.
-- Item details including description, allergens, preparation time, special status, and price where available.
-- Cart quantity management and order submission.
-- ASAP or scheduled pickup selection where available.
-- Order history, order details, and real-time status updates.
-- QR/manual pickup token workflow.
-- Menu ratings and reviews.
-- Recommendation sections based on menu and customer-history signals.
+- Public menu and category browsing.
+- Availability-aware menu items.
+- Search and menu discovery.
+- Customer favourites.
+- Smart Picks recommendations.
+- Cart management, quantities, and item notes/customization fields.
+- Pickup-slot selection and scheduled order information.
+- Order placement with server-calculated pricing.
+- Razorpay payment flow when credentials are configured.
+- Pay-at-counter option.
+- Order history and individual order tracking.
+- Pickup verification token display.
+- Item reviews and order feedback.
+Typical customer journey
+1. Register or sign in.
+2. Browse the menu and check item availability.
+3. Add items to the cart and review the order.
+4. Choose an available pickup option.
+5. Place the order.
+6. Complete an available payment method.
+7. Follow order progress.
+8. Present the pickup verification token when collecting the order.
+9. Submit feedback or a review where eligible.
+Owner Portal
+The owner workspace includes dedicated pages and backend capabilities for:
+Module	Operational purpose
+Dashboard	Review canteen activity and key operational summaries.
+Live Orders	Monitor incoming orders and update their progress.
+Kitchen Display System	Present active kitchen tickets in a focused preparation view.
+Intelligent Queue	Review queue ordering and apply priority overrides.
+Menu Management	Create, update, archive, and manage menu availability and categories.
+Inventory	Maintain ingredient and direct-stock quantities, costs, and thresholds.
+Recipe Management	Map menu items to ingredient quantities.
+AI Preparation Planner	Review suggested preparation quantities and related risks.
+Demand Forecasting	Inspect demand estimates and the data-sufficiency/model information returned by the forecasting service.
+Profitability	Review revenue, costs, and item-level profitability information.
+Food Waste	Record waste and review associated quantities and estimated cost.
+Payments	Review payment information and owner payment operations, including refund initiation routes.
+Sales Reports	Review sales reporting data.
+Audit Logs	Review recorded administrative and operational actions.
+Feedback	Review customer feedback and item reviews.
+Settings	Manage the canteen's operating status and settings.
+The UI contains these owner areas, but the presence of a page should not be interpreted as proof that every external integration or production configuration is active. See Security Notes and Deployment.
+Kitchen and Queue Operations
+The backend provides order and kitchen workflows including:
+- Owner-facing kitchen feed.
+- Intelligent queue retrieval.
+- Queue priority override endpoint.
+- Order status history.
+- Customer and owner order views.
+- Pickup verification endpoint.
+- Pickup-slot release when an order is cancelled.
+- Inventory reservation release during eligible cancellation flows.
+- Queue priority scoring with starvation-prevention logic covered by the backend test suite.
+The queue implementation is part of the Node.js backend. The Python /queue-predict endpoint is a separate workload prediction capability; it should not be assumed to drive every live queue decision.
+Inventory and Waste Management
+QuickBite supports two menu stock approaches in its backend inventory service:
+- Direct stock: stock is tracked against a menu item.
+- Recipe-based stock: a menu item's recipe maps it to ingredient inventory requirements.
+The inventory domain includes:
+- Ingredient records, units, quantities, and cost per unit.
+- Reorder thresholds and target stock levels.
+- Recipe records linked to menu items and ingredients.
+- Inventory movement history.
+- Stock reservation and release paths used by order workflows.
+- Low-stock notifications.
+- Reorder suggestions based on recent recorded usage and configured thresholds.
+- Waste records with quantity, reason, and estimated cost.
+When a recipe is configured, its ingredient requirements can be used to calculate whether the available ingredients support a menu item. The order flow can reserve direct stock or recipe ingredients and includes compensating rollback logic if a reservation operation fails. Cancellation logic releases eligible reservations. Actual stock consumption and movement behaviour depends on the order lifecycle path and should be reviewed in the service implementation before changing business rules.
 
-### Owner Portal
+Waste cost can be derived from configured recipe ingredient costs or a menu item's variable cost when those records are available. An owner-supplied estimate can also be recorded.
+Payments and Financial Operations
+The payment module includes code paths for:
+- Razorpay order creation through the Razorpay Node SDK when configured.
+- Server-side amount calculation in paise from the stored order total.
+- Razorpay payment signature verification using HMAC SHA-256 and timing-safe comparison.
+- Razorpay webhook signature verification using the raw request body.
+- Webhook event deduplication through a persisted webhook-event record.
+- Payment status synchronization and reconciliation paths.
+- Pay-at-counter handling.
+- Development payment simulation, controlled by a non-production configuration flag.
+- Owner payment listing and summary endpoints.
+- Refund initiation.
+Production payment setup requires valid Razorpay credentials and a correctly configured webhook secret and webhook URL. A simulator is a development aid, not a payment gateway. The backend configuration explicitly disables the simulator in production. Do not treat a successful local or simulated payment as evidence that live Razorpay transactions have been tested.
+AI and Data Intelligence
+QuickBite contains a Python FastAPI service for demand forecasting, recommendations, and queue workload estimation. Some owner intelligence features are also assembled by the Node.js backend from MongoDB records.
 
-- Protected owner dashboard and owner-only API operations.
-- Menu and category creation, editing, archiving, pricing, availability, and sold-out controls.
-- Live order monitoring and order lifecycle updates.
-- Kitchen ticket, preparation-batch, and pickup-handover views.
-- Priority-based queue and owner priority override.
-- Ingredient inventory, recipe mappings, stock movements, reorder suggestions, and food-waste records.
-- Preparation suggestions, demand forecasts, profitability summaries, sales reports, payment records, and audit logs.
-- Canteen open/close status, schedule, closure message, and kitchen-capacity settings.
+The implementation is designed to expose data-sufficiency information rather than present every output as a trained-model prediction.
+Demand Forecasting
+The Python POST /forecast endpoint accepts menu items, historical daily sales observations, and a target date/meal period. The forecasting implementation uses three data-sufficiency tiers per menu item:
+State	Historical observations	Behaviour
+INSUFFICIENT_DATA	Fewer than 10 daily observations	Uses an empirical-mean/confirmed-scheduled-demand fallback and reports that there is not enough history for baseline evaluation.
+BASELINE_HEURISTIC	10–49 daily observations	Uses a 7-day weighted moving average, with a day-of-week blend when enough comparable observations exist.
+TRAINED_MODEL	50 or more daily observations	Builds time-series features and evaluates a trained regression model using a chronological split.
+For the trained tier, the service attempts to use RandomForestRegressor when scikit-learn is available. If that dependency cannot be loaded or is disabled, it uses a pure-NumPy Ridge regression fallback. The implemented feature set includes:
+- Cyclical day-of-week features (dow_sin, dow_cos).
+- Weekend indicator.
+- Previous-day sales (lag_1).
+- Same-weekday lag (lag_7).
+- Three-day rolling average.
+The service computes holdout MAE, RMSE, and MAPE where applicable. These are calculated from the chronological validation observations; they are not fixed product accuracy claims. MAPE is omitted when there are no non-zero actual values.
 
-### Real-Time Communication
+If the Python service cannot be reached, the Node.js forecasting controller returns a simpler empirical fallback based on actual MongoDB sales history and marks the engine/model accordingly. That fallback is not a trained ML prediction.
+Smart Picks Recommendations
+The backend recommendation route builds recommendations from currently available menu items and data such as:
+- Customer order history (when authenticated).
+- Item popularity from recorded orders.
+- Item ratings and review counts.
+- Customer dietary preferences and favourite categories.
+- Meal-period context.
+- Current menu and stock availability.
+The recommendation implementation includes a cold-start strategy for guests or customers without useful personal history. The route is implemented in the Node.js analytics controller; the Python service also exposes a separate /recommendations endpoint. The existence of that Python endpoint does not mean the Node.js customer route necessarily delegates every recommendation request to it.
+Preparation Planner and Restocking
+The owner preparation planner combines forecasting output, confirmed orders, stock capability, recorded waste, and saved preparation suggestions. It can surface shortage and waste risk indicators and supports planner actions through the backend.
 
-Socket.IO broadcasts menu creation, updates, and availability changes. Owner and kitchen clients join role-specific rooms; authenticated users join their own customer room. Order-room subscription is checked against the order's customer or the owner role. Order creation and status changes are emitted to relevant rooms.
+The inventory GET /your-target endpoint is a separate restocking/demand view. Its implementation examines recent non-cancelled, non-failed, non-simulated order history, scheduled orders for the target date, recipe requirements, and current inventory. It labels the forecast method according to the amount of comparable historical data available.
 
-### Order and Kitchen Operations
-
-Order creation validates menu identifiers and availability, recalculates prices from database records, applies the configured 5% tax, and stores an order snapshot. The flow supports idempotency keys, pickup-slot reservation, recipe-based ingredient reservation, and compensating release logic when order persistence fails. Owner status changes follow an allowed-transition map. The KDS provides customer-order, preparation-batch, and pickup-handover views.
-
-### Inventory and Recipes
-
-Owners can create and adjust ingredient records, configure recipe requirements for menu items, inspect stock movements, and record waste. When recipe mappings exist, order creation reserves required ingredients. The order lifecycle can consume reserved quantities when preparation/confirmation begins or release unconsumed reservations on cancellation. Automation therefore depends on owner-configured recipes and stock data.
-
-### Payments
-
-The backend integrates the Razorpay SDK for server-side gateway order creation and payment signature verification. A raw-body webhook route supports HMAC verification. Pay-at-counter and a development-only payment simulation path are also represented. Production configuration validation requires payment credentials unless counter-only operation is explicitly enabled.
-
-> **Payment note:** The code contains the Razorpay integration, but successful live-gateway transactions depend on valid provider credentials, webhook configuration, and external account setup. Razorpay test credentials are not live-payment credentials.
-
-### Analytics and Python Intelligence
-
-The FastAPI service exposes three endpoints:
-
-- **Demand forecast (`POST /forecast`):** Uses item sales history and target-day context. It reports `INSUFFICIENT_DATA`, `BASELINE_HEURISTIC`, or `TRAINED_MODEL`. With sufficient history, it uses a chronological feature split and Random Forest regressor when scikit-learn is available; a NumPy Ridge regression fallback is present. MAE, RMSE, and MAPE are returned where calculable.
-- **Recommendations (`POST /recommendations`):** Scores available items using order frequency/recency, meal-period fit, dietary preferences, category affinity, popularity, rating, and special-item signals. Customers without history use a cold-start popularity strategy.
-- **Queue estimate (`POST /queue-predict`):** Computes a deterministic workload/batching estimate. The current Node.js `/api/v1/kitchen/queue` controller uses its own deterministic priority/ETA logic; it does not call this FastAPI queue endpoint in the inspected source snapshot.
-
-The Node backend calls the ML service for demand forecasts, preparation-planner forecasts, and recommendations. If forecasting cannot reach the ML service, the backend returns an empirical fallback based on MongoDB sales history. The implementation reports data sufficiency rather than inventing model accuracy.
-
-## Technology Stack
-
-Versions are taken from the committed lockfiles or Docker base images in the supplied repository archive. Python requirements specify minimum versions rather than a lockfile, so exact installed Python package versions are not asserted.
-
-### Technology badges
-
-![React](https://img.shields.io/badge/React-18.3.1-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![React Router](https://img.shields.io/badge/React_Router-7.18.5-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-6.4.6-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.9.3-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4.19-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-20%20Docker%20base-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
-![Express](https://img.shields.io/badge/Express-4.22.3-000000?style=for-the-badge&logo=express&logoColor=white)
-![Mongoose](https://img.shields.io/badge/Mongoose-8.24.8-880000?style=for-the-badge&logo=mongoose&logoColor=white)
-![Socket.IO](https://img.shields.io/badge/Socket.IO-4.8.4-010101?style=for-the-badge&logo=socketdotio&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.11%20Docker%20base-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-%3E%3D0.115-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![Netlify](https://img.shields.io/badge/Netlify-Frontend-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)
-![Render](https://img.shields.io/badge/Render-Backend%20%26%20ML-5B3DF5?style=for-the-badge&logo=render&logoColor=white)
-
-| Category | Technology | Verified version / declaration | Purpose |
-|---|---|---:|---|
-| Frontend | React / React DOM | 18.3.1 | User interface |
-| Routing | React Router DOM | 7.18.5 (lockfile) | Client-side routes |
-| Frontend | TypeScript | 5.9.3 (lockfile) | Type checking |
-| Build | Vite | 6.4.6 (frontend lockfile) | Development and production build |
-| Styling | Tailwind CSS | 3.4.19 (lockfile) | Utility styling |
-| Charts | Recharts | 2.15.4 (lockfile) | Dashboard charts |
-| Icons | Lucide React | 0.473.0 (lockfile) | UI icons |
-| QR rendering | qrcode.react | 4.2.0 (lockfile) | QR display |
-| Real-time client | Socket.IO Client | 4.8.4 (lockfile) | Browser events |
-| Runtime | Node.js | 20-alpine Docker base | Backend runtime |
-| API | Express | 4.22.3 (lockfile) | REST API |
-| ODM | Mongoose | 8.24.8 (lockfile) | MongoDB models and persistence |
-| Real-time server | Socket.IO | 4.8.4 (lockfile) | Live server events |
-| Validation | Zod | 3.25.76 (lockfile) | Request validation |
-| Authentication | jsonwebtoken | 9.0.3 (lockfile) | JWT operations |
-| Password hashing | bcryptjs | 2.4.3 (lockfile) | Password hashing |
-| Security headers | Helmet | 8.3.0 (lockfile) | HTTP hardening |
-| Payments | Razorpay SDK | 2.9.8 (lockfile) | Payment gateway operations |
-| Python runtime | Python | 3.11-slim Docker base | ML service runtime |
-| ML API | FastAPI | `>=0.115.0` | Python HTTP API |
-| ML packages | NumPy, pandas, scikit-learn, XGBoost, joblib | Minimum versions in `requirements.txt` | Data processing and model execution |
-| Backend tests | Vitest | 3.2.7 (lockfile) | Unit/invariant tests |
-| ML tests | pytest | `>=8.3.0` | Python tests |
-| Frontend hosting | Netlify | `netlify.toml` | Frontend hosting |
-| Backend and ML hosting | Render | `render.yaml` | Docker web services |
-| Database | MongoDB | MongoDB 7.0 local Compose image; Atlas provider-managed | Document database |
-
-## Architecture and Workflows
-
-### System architecture
-
+These outputs are decision-support suggestions. They do not replace owner judgement or guarantee demand, stock availability, or reduced waste.
+Queue Intelligence
+The Python POST /queue-predict endpoint accepts queue/workload information and returns a preparation-time estimate. The Node.js kitchen module separately implements queue ordering and priority overrides. Keep these concepts distinct when integrating or evaluating the services.
+Intelligence Service Flow
 ```mermaid
 flowchart TD
-    subgraph Client[Client Layer]
-        C[Customer]
-        O[Canteen Owner]
-        FE[React and TypeScript Frontend\nCustomer Portal and Owner Portal]
-        C --> FE
-        O --> FE
-    end
-    subgraph Application[Application Layer - Render]
-        API[Node.js and Express REST API]
-        SIO[Socket.IO Server]
-        MOD[Auth, Menu, Orders, Payments, Kitchen, Inventory, Analytics]
-        FE -->|HTTPS REST| API
-        FE <-->|WebSocket or polling| SIO
-        API --> MOD
-        SIO --> MOD
-    end
-    subgraph Intelligence[Intelligence Layer - Render]
-        ML[Python FastAPI\nForecasting and Recommendations]
-        MOD -->|Forecast and recommendation requests| ML
-    end
-    subgraph Data[Data Layer]
-        DB[(MongoDB Atlas)]
-        MOD <-->|Mongoose reads and writes| DB
-    end
-    RZ[Razorpay] <--> MOD
-    NET[Netlify Hosting] -. serves .-> FE
+    A[Customer and Owner Portals] --> B[Node.js Express API]
+    B --> C[(MongoDB Sales, Menu, Orders and Inventory)]
+    B --> D[Python FastAPI Service]
+    D --> E[Demand Forecasting]
+    D --> F[Recommendation Scoring]
+    D --> G[Queue Workload Prediction]
+    E --> H[Forecast and Validation Metadata]
+    F --> I[Recommendation Results]
+    G --> J[Estimated Workload / Preparation Time]
+    H --> B
+    I --> B
+    J --> B
+    B --> K[Owner and Customer Experiences]
+    B --> L[Deterministic Fallbacks when ML is unavailable]
 ```
+System Architecture
+```mermaid
+flowchart TB
+    subgraph Client["Client Layer"]
+        Customer["Customer Portal<br/>React + TypeScript"]
+        Owner["Owner Portal<br/>React + TypeScript"]
+    end
 
-The frontend uses HTTP for API calls and Socket.IO for live events. The Node backend persists application data in MongoDB and calls FastAPI for forecasting and recommendations. Razorpay is an external payment integration.
+    subgraph Hosting["Web Hosting"]
+        Netlify["Netlify<br/>Frontend deployment"]
+    end
 
-### Customer workflow
->>>>>>> d3742f75ec707820c40f5c930935afe7c48a390b
+    subgraph Application["Application Services"]
+        API["Node.js + Express REST API"]
+        Realtime["Socket.IO"]
+        ML["Python FastAPI<br/>Intelligence service"]
+    end
 
+    subgraph Storage["Persistence"]
+        Mongo[("MongoDB")]
+    end
+
+    Gateway["Browser"] --> Netlify
+    Netlify --> Customer
+    Netlify --> Owner
+    Customer -->|HTTPS REST| API
+    Owner -->|HTTPS REST| API
+    Customer <-->|Socket.IO| Realtime
+    Owner <-->|Socket.IO| Realtime
+    API <--> Mongo
+    API -->|HTTP inference requests| ML
+    API -->|Payment API calls| Razorpay["Razorpay (when configured)"]
+```
+The repository includes Dockerfiles and deployment descriptors for the backend and ML service, plus Netlify configuration for the frontend. The diagram represents the intended application components; it does not assert that every hosted service is currently healthy.
+Customer and Owner Workflows
+Customer ordering workflow
 ```mermaid
 flowchart TD
-    A[Open QuickBite] --> B{Authenticated?}
-    B -->|No| C[Register or Login]
-    B -->|Yes| D[Browse Menu]
-    C --> D
-    D --> E[Search, Filter and Select Items]
-    E --> F[Add to Cart]
-    F --> G[Choose ASAP or Scheduled Pickup]
-    G --> H[Submit Order]
-    H --> I[Backend Validates Items and Calculates Total]
-    I --> J{Payment Choice}
-    J -->|Razorpay configured| K[Gateway Checkout and Verification]
-    J -->|Counter| L[Pay at Counter]
-    J -->|Development only| M[Payment Simulator]
-    K --> N[Order Confirmation and Tracking]
-    L --> N
-    M --> N
-    N --> O[Live Status Updates]
-    O --> P[Collect Ready Order]
+    A[Register or Sign In] --> B[Browse Menu]
+    B --> C[Select Items]
+    C --> D[Review Cart]
+    D --> E[Choose Pickup Option]
+    E --> F[Place Order]
+    F --> G{Payment Method}
+    G -->|Razorpay configured| H[Complete Gateway Checkout]
+    G -->|Pay at Counter| I[Counter Payment Flow]
+    H --> J[Track Order]
+    I --> J
+    J --> K[Pickup Verification]
+    K --> L[Feedback or Review]
 ```
-
-<<<<<<< HEAD
-## C. Problem Statement
-=======
-### Owner workflow
-
+Owner operational workflow
 ```mermaid
 flowchart TD
-    A[Owner Login] --> B[Owner Dashboard]
-    B --> C[Manage Menu and Categories]
-    B --> D[Monitor Incoming Orders]
-    D --> E[Kitchen Display and Priority Queue]
-    E --> F[Prepare Items]
-    F --> G[Mark Order Ready]
-    G --> H[Verify QR or Pickup Token]
-    H --> I[Complete Handover]
-    B --> J[Inventory, Recipes and Waste]
-    B --> K[Forecasting and Preparation Planner]
-    B --> L[Payments, Sales and Profitability]
-    B --> M[Settings and Audit Logs]
+    A[Owner Sign In] --> B[Dashboard]
+    B --> C[Live Orders]
+    C --> D[Kitchen Display / Queue]
+    D --> E[Update Order Status]
+    B --> F[Menu and Inventory]
+    F --> G[Recipes and Stock Movements]
+    B --> H[Forecasting and Preparation Planner]
+    H --> I[Review Preparation Suggestions]
+    B --> J[Payments and Sales Reports]
+    B --> K[Feedback and Audit Logs]
+    B --> L[Canteen Settings]
 ```
+Real-Time Communication
+The Node.js server uses Socket.IO for event-driven updates. The implementation supports authenticated sockets and permits unauthenticated guest connections for public broadcasts. When a token is supplied, it is verified; invalid or expired tokens are rejected.
 
-### Database entity relationships
+The code uses role/customer/order rooms, including:
+Room	Intended audience
+room:owner	Authenticated owner sessions
+room:kitchen	Authenticated owner sessions for kitchen updates
+room:customer_<userId>	A customer's authenticated session
+room:order_<orderId>	An authorized customer for that order or an owner
+The join:order handler checks the order's customer ownership or owner role before joining the order room.
 
-MongoDB collections are defined through Mongoose models. The links below represent ObjectId references (`ref`), not SQL foreign-key constraints. Order items and recipe ingredients are embedded subdocuments.
-
-| Model | Purpose |
-|---|---|
-| `User` | Customer and owner accounts, preferences, and favorites |
-| `Category` | Menu categories and meal periods |
-| `MenuItem` | Food catalog, prices, dietary tags, and availability |
-| `Order` | Order snapshot, customer, status, payment state, and pickup data |
-| `Payment` | Gateway and counter payment records |
-| `PickupSlot` | Scheduled pickup capacity |
-| `Inventory` | Ingredient quantities, costs, and reorder threshold |
-| `InventoryMovement` | Stock movement history |
-| `Recipe` | Ingredient requirements for menu items |
-| `PreparationSuggestion` | Forecast-based preparation suggestions and owner decisions |
-| `WasteRecord` | Food waste records and estimated cost |
-| `Review` | Customer ratings and comments |
-| `RefreshToken` | Hashed refresh-token records and revocation metadata |
-| `AuditLog` | Operational and security audit events |
-| `WebhookEvent` | Payment webhook event records |
-| `CanteenSettings` | Canteen status, schedule, and kitchen capacity |
-
-```mermaid
-erDiagram
-    USER ||--o{ ORDER : places
-    USER ||--o{ PAYMENT : makes
-    USER ||--o{ REVIEW : writes
-    USER ||--o{ REFRESH_TOKEN : owns
-    USER ||--o{ AUDIT_LOG : acts_in
-    CATEGORY ||--o{ MENU_ITEM : groups
-    MENU_ITEM ||--o{ ORDER_ITEM : referenced_by
-    ORDER ||--o| PAYMENT : records
-    ORDER ||--o{ REVIEW : receives
-    ORDER }o--o| PICKUP_SLOT : reserves
-    MENU_ITEM ||--o| RECIPE : configured_with
-    INVENTORY ||--o{ RECIPE_INGREDIENT : used_by
-    INVENTORY ||--o{ INVENTORY_MOVEMENT : tracks
-    ORDER ||--o{ INVENTORY_MOVEMENT : causes
-    USER ||--o{ INVENTORY_MOVEMENT : performs
-    MENU_ITEM ||--o{ PREPARATION_SUGGESTION : planned_for
-    MENU_ITEM ||--o{ WASTE_RECORD : may_reference
-```
-
-`ORDER_ITEM` and `RECIPE_INGREDIENT` are embedded structures, not separate collections. `CanteenSettings` and `WebhookEvent` have no direct model reference to another collection in the inspected schemas.
-
-### Production deployment architecture
-
-```mermaid
-flowchart TD
-    GH[GitHub Repository] -->|Deployment source| NF[Netlify Frontend]
-    GH -->|Deployment source| RB[Render Backend Docker Service]
-    GH -->|Deployment source| RM[Render ML Docker Service]
-    U[Customer or Owner Browser] -->|HTTPS| NF
-    NF -->|REST API and Socket.IO| RB
-    RB -->|Mongoose| DB[(MongoDB Atlas)]
-    RB -->|Internal HTTP| RM
-    RB <-->|Payment API and webhook| RZ[Razorpay]
-```
-
-## Database Architecture
-
-The application uses MongoDB and Mongoose. Collection names are generated from the model names unless explicitly configured. The principal relationships are shown in the ER diagram above; the full field reference is in [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
-
-## API Reference
-
-**Node API base path:** `/api/v1` · **Authentication:** Bearer JWT for protected routes. The following **57 registered HTTP routes** are derived from `backend/src/app.ts` and `backend/src/modules/*/*.routes.ts`; access labels describe route middleware, and controllers may apply additional ownership checks.
-
-### Authentication
-
-| Method | Endpoint | Access | Purpose |
-|---|---|---|---|
-| POST | `/auth/register` | Public | Register customer |
-| POST | `/auth/login` | Public | Customer/owner login |
-| POST | `/auth/refresh` | Refresh token | Refresh access token |
-| GET | `/auth/me` | Authenticated | Current user |
-| POST | `/auth/logout` | Optional authentication | Logout/revoke refresh session |
-| GET | `/auth/favorites` | Authenticated | List favorites |
-| POST | `/auth/favorites/:menuItemId` | Authenticated | Toggle favorite |
-
-### Menu
-
-| Method | Endpoint | Access | Purpose |
-|---|---|---|---|
-| GET | `/menu` | Public | Browse/filter menu |
-| GET | `/menu/categories` | Public | List active categories |
-| GET | `/menu/:id` | Public | Menu item detail |
-| POST | `/menu` | Owner | Create menu item |
-| PUT | `/menu/:id` | Owner | Update menu item |
-| PATCH | `/menu/:id/availability` | Owner | Change availability |
-| DELETE | `/menu/:id` | Owner | Archive menu item |
-| POST | `/menu/categories` | Owner | Create category |
-
-### Orders
-
-| Method | Endpoint | Access | Purpose |
-|---|---|---|---|
-| POST | `/orders` | Authenticated | Place order |
-| GET | `/orders/my` | Authenticated | Customer order history |
-| GET | `/orders/owner/all` | Owner | Owner order list |
-| PATCH | `/orders/:id/status` | Owner | Change order status |
-| POST | `/orders/verify-pickup` | Owner | Verify QR/manual pickup token |
-| GET | `/orders/:id` | Authenticated | Read authorized order |
-| POST | `/orders/:id/cancel` | Authenticated | Cancel where permitted |
-
-### Payments
-
-| Method | Endpoint | Access | Purpose |
-|---|---|---|---|
-| POST | `/payments/create-order` | Authenticated | Create gateway/simulator order |
-| POST | `/payments/verify` | Authenticated | Verify Razorpay signature |
-| POST | `/payments/mark-failed` | Authenticated | Record failed/cancelled payment |
-| POST | `/payments/pay-at-counter` | Authenticated | Select counter payment |
-| POST | `/payments/simulate-success` | Authenticated; development only | Simulate payment where enabled |
-| GET | `/payments/summary` | Owner | Payment summary |
-| GET | `/payments/owner/list` | Owner | Owner payment records |
-| POST | `/payments/:id/refund` | Owner | Initiate refund |
-| POST | `/payments/webhook` | Razorpay webhook | Process raw-body provider webhook |
-
-### Pickup, kitchen, and inventory
-
-| Method | Endpoint | Access | Purpose |
-|---|---|---|---|
-| GET | `/pickup/slots` | Public | List pickup slots |
-| GET | `/kitchen/kds` | Owner | Kitchen display feed |
-| GET | `/kitchen/queue` | Owner | Priority queue and wait indicators |
-| PATCH | `/kitchen/queue/:orderId/override` | Owner | Override queue priority |
-| GET | `/inventory` | Owner | List stock |
-| POST | `/inventory` | Owner | Create ingredient |
-| PUT | `/inventory/:id` | Owner | Update/restock ingredient |
-| GET | `/inventory/movements` | Owner | Stock movement history |
-| GET | `/inventory/reorder-suggestions` | Owner | Reorder suggestions |
-| GET | `/inventory/recipes` | Owner | List recipe mappings |
-| POST | `/inventory/recipes` | Owner | Save recipe mapping |
-| GET | `/inventory/waste` | Owner | List waste records |
-| POST | `/inventory/waste` | Owner | Record waste |
-
-### Analytics, settings, and reviews
-
-| Method | Endpoint | Access | Purpose |
-|---|---|---|---|
-| GET | `/analytics/recommendations` | Optional authentication | Menu recommendations |
-| GET | `/analytics/overview` | Owner | Dashboard metrics |
-| GET | `/analytics/planner` | Owner | Preparation suggestions |
-| POST | `/analytics/planner/action` | Owner | Update suggestion decision |
-| GET | `/analytics/forecasting` | Owner | Demand forecast |
-| GET | `/analytics/profitability` | Owner | Menu-item profitability |
-| GET | `/analytics/reports/sales` | Owner | Sales report/CSV |
-| GET | `/analytics/audit-logs` | Owner | Audit records |
-| GET | `/settings/canteen` | Public | Canteen status and schedule |
-| PUT | `/settings/canteen` | Owner | Update canteen settings |
-| GET | `/reviews/summary` | Public | Rating summary |
-| GET | `/reviews/menu/:menuItemId` | Public | Menu reviews |
-| POST | `/reviews` | Authenticated | Submit review |
-
-### Python ML service
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/health` | Service health and dependency status |
-| POST | `/forecast` | Demand forecasting and validation metrics |
-| POST | `/recommendations` | Personalized/cold-start recommendations |
-| POST | `/queue-predict` | Workload-based queue estimate |
-
-## Project Structure
-
-```text
+Events implemented by the socket helper include:
+- menu:item:created
+- menu:item:updated
+- menu:item:availability_changed
+- menu:item:deleted
+- order:created
+- order:status_updated
+- payment:updated
+- pickup:slot_updated
+- inventory:low_stock
+- canteen:status_changed
+- review:created
+Socket notifications complement the REST API; persisted database records remain the source of truth.
+Data Model
+MongoDB is accessed through Mongoose models. The repository defines the following model files:
+Model	Responsibility
+User	Customer and owner identity/profile data.
+RefreshToken	Refresh-token persistence.
+Category	Menu categories.
+MenuItem	Food item details, pricing, availability, and stock mode fields.
+Order	Customer order, items, lifecycle, pickup and payment status.
+PickupSlot	Pickup window capacity and reservation counts.
+Payment	Payment gateway, amount, status, and reconciliation details.
+WebhookEvent	Payment webhook event deduplication.
+Inventory	Ingredient stock, reservations, thresholds, and costs.
+InventoryMovement	Stock movement history.
+Recipe	Menu-item ingredient requirements.
+WasteRecord	Recorded preparation/ingredient waste and estimated cost.
+PreparationSuggestion	Saved preparation-planner decisions/suggestions.
+Review	Menu-item ratings and reviews.
+OrderFeedback	Order-specific customer feedback.
+CanteenSettings	Canteen operational settings.
+AuditLog	Recorded operational/security actions.
+See [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) for the repository's schema documentation. Model definitions and controller usage should be treated as authoritative where documentation wording differs.
+Technology Stack
+Versions below are taken from the checked-in package manifests. Ranges beginning with ^ are the declared dependency ranges, not a claim about the exact version installed in every environment.
+Layer	Technology	Declared version / range	Purpose
+Frontend	React	^18.3.1	Component-based user interface.
+Frontend	React DOM	^18.3.1	Browser rendering.
+Frontend	TypeScript	^5.7.3	Static typing.
+Frontend	Vite	^6.0.7	Development server and production build.
+Frontend	React Router	^7.1.3	Client-side routing.
+Frontend	Tailwind CSS	^3.4.17	Styling utilities.
+Frontend	Recharts	^2.15.0	Data visualizations.
+Frontend	Socket.IO Client	^4.8.1	Real-time browser connection.
+Frontend	qrcode.react	^4.2.0	QR-code rendering components.
+Backend	Node.js / Express	Express ^4.21.2	HTTP API.
+Backend	TypeScript	^5.7.3	Backend language and compilation.
+Backend	Mongoose	^8.9.5	MongoDB object modelling.
+Backend	Socket.IO	^4.8.1	Real-time server events.
+Backend	Zod	^3.24.1	Request/data validation.
+Backend	JSON Web Token	^9.0.2	Token-based authentication.
+Backend	bcryptjs	^2.4.3	Password hashing.
+Backend	Helmet	^8.0.0	HTTP security headers.
+Backend	express-rate-limit	^7.5.0	Request rate limiting.
+Payments	Razorpay	^2.9.8	Payment gateway SDK.
+Backend	Axios	^1.7.9	HTTP calls to the ML service.
+Backend	Vitest	^3.0.4	Automated backend tests.
+Intelligence	FastAPI	>=0.115.0	Python inference API.
+Intelligence	NumPy	>=1.26.0	Numerical computation.
+Intelligence	pandas	>=2.2.0	Data handling dependency.
+Intelligence	scikit-learn	>=1.5.0	Random Forest regression when available.
+Intelligence	XGBoost	>=2.1.0	Declared Python dependency; not identified as the active forecasting model in the inspected forecast path.
+Intelligence	pytest	>=8.3.0	Python tests.
+DevOps	Docker / Docker Compose	Configuration-defined	Containerized services and local orchestration.
+Hosting	Netlify / Render	Configuration-defined	Frontend and service deployment targets.
+API Reference
+The backend mounts the following route groups under /api/v1. Authorization labels are based on route middleware. Endpoint behaviour and request/response schemas should be checked in the linked route/controller files before building an external client.
+Module	Method	Endpoint	Access	Purpose
+Auth	POST	/auth/register	Public + rate limited	Register a customer.
+Auth	POST	/auth/login	Public + rate limited	Sign in.
+Auth	POST	/auth/refresh	Public token flow	Refresh access token.
+Auth	GET	/auth/me	Authenticated	Get current user.
+Auth	POST	/auth/logout	Optional auth	Log out.
+Auth	GET	/auth/favorites	Authenticated	Get favourites.
+Auth	POST	/auth/favorites/:menuItemId	Authenticated	Toggle a favourite.
+Menu	GET	/menu	Public	List menu items.
+Menu	GET	/menu/categories	Public	List categories.
+Menu	GET	/menu/:id	Public	Get a menu item.
+Menu	POST	/menu	Owner	Create menu item.
+Menu	PUT	/menu/:id	Owner	Update menu item.
+Menu	PATCH	/menu/:id/availability	Owner	Update availability.
+Menu	DELETE	/menu/:id	Owner	Delete/archive menu item.
+Menu	POST	/menu/categories	Owner	Create category.
+Orders	POST	/orders	Authenticated	Create order.
+Orders	GET	/orders/my	Authenticated	List current customer's orders.
+Orders	GET	/orders/owner/all	Owner	List owner orders.
+Orders	GET	/orders/:id	Authenticated, ownership checked in controller	Get order.
+Orders	PATCH	/orders/:id/status	Owner	Update order status.
+Orders	POST	/orders/verify-pickup	Owner	Verify pickup token.
+Orders	POST	/orders/:id/cancel	Authenticated	Cancel an eligible order.
+Payments	POST	/payments/create-order	Authenticated	Create/reuse payment order.
+Payments	POST	/payments/verify	Authenticated	Verify payment.
+Payments	POST	/payments/sync-status	Authenticated	Synchronize payment status.
+Payments	POST	/payments/mark-failed	Authenticated	Mark payment failed/cancelled.
+Payments	POST	/payments/pay-at-counter	Authenticated	Select counter payment flow.
+Payments	POST	/payments/simulate-success	Authenticated; simulator config gated	Development simulation.
+Payments	GET	/payments/order/:orderId	Authenticated	Get order payment details.
+Payments	GET	/payments/summary	Owner	Payment summary.
+Payments	GET	/payments/owner/list	Owner	Owner payment list.
+Payments	POST	/payments/:id/refund	Owner	Initiate refund.
+Pickup	GET	/pickup/slots	Public	Get pickup slots.
+Kitchen	GET	/kitchen/kds	Owner	Get KDS feed.
+Kitchen	GET	/kitchen/queue	Owner	Get intelligent queue.
+Kitchen	PATCH	/kitchen/queue/:orderId/override	Owner	Override queue priority.
+Inventory	GET	/inventory	Owner	List inventory.
+Inventory	POST	/inventory	Owner	Create inventory item.
+Inventory	PUT	/inventory/:id	Owner	Update inventory item.
+Inventory	GET	/inventory/movements	Owner	List stock movements.
+Inventory	GET	/inventory/reorder-suggestions	Owner	Get reorder suggestions.
+Inventory	GET	/inventory/recipes	Owner	List recipes.
+Inventory	POST	/inventory/recipes	Owner	Save recipe.
+Inventory	DELETE	/inventory/recipes/:id	Owner	Delete recipe.
+Inventory	GET	/inventory/waste	Owner	List waste records.
+Inventory	POST	/inventory/waste	Owner	Record waste.
+Inventory	GET	/inventory/your-target	Owner	Get demand/restocking intelligence.
+Analytics	GET	/analytics/recommendations	Public or authenticated	Get Smart Picks recommendations.
+Analytics	GET	/analytics/overview	Owner	Owner dashboard summary.
+Analytics	GET	/analytics/planner	Owner	Get preparation suggestions.
+Analytics	POST	/analytics/planner/action	Owner	Update planner suggestion/action.
+Analytics	GET	/analytics/forecasting	Owner	Get demand forecasts.
+Analytics	GET	/analytics/profitability	Owner	Get profitability analytics.
+Analytics	GET	/analytics/reports/sales	Owner	Get sales reports.
+Analytics	GET	/analytics/audit-logs	Owner	Get audit records.
+Reviews	GET	/reviews/summary	Public	Get ratings summary.
+Reviews	GET	/reviews/menu/:menuItemId	Public	Get item reviews.
+Reviews	GET	/reviews/eligible-orders/:menuItemId	Authenticated	Get eligible orders for item review.
+Reviews	POST	/reviews	Authenticated	Create item review.
+Reviews	GET	/reviews/order/my	Authenticated	Get current user's order feedback.
+Reviews	GET	/reviews/order/:orderId	Authenticated	Get order feedback.
+Reviews	POST	/reviews/order	Authenticated	Submit order feedback.
+Reviews	PUT	/reviews/order/:orderId	Authenticated	Update order feedback.
+Reviews	GET	/reviews/owner/feedback	Owner	Get owner feedback.
+Reviews	GET	/reviews/owner/item-reviews	Owner	Get owner item reviews.
+Settings	GET	/settings/canteen	Public	Get canteen status.
+Settings	PUT	/settings/canteen	Owner	Update canteen status.
+Python ML service
+The FastAPI service exposes these endpoints separately from the Node.js API:
+Method	Endpoint	Purpose
+GET	/health	Service/dependency health information.
+POST	/forecast	Demand forecasting and validation metadata.
+POST	/recommendations	Recommendation scoring response.
+POST	/queue-predict	Queue workload / preparation-time prediction.
+The FastAPI service does not use the /api/v1 prefix. Its request and response models are defined in [models.py](ml-service/models.py).
+Repository Structure
 QuickBite/
+├── backend/
+│   ├── src/
+│   │   ├── __tests__/          # Vitest suites
+│   │   ├── config/             # Environment and runtime configuration
+│   │   ├── middleware/         # Authentication and error handling
+│   │   ├── models/             # Mongoose models
+│   │   ├── modules/            # Auth, menu, orders, payments, etc.
+│   │   ├── scripts/            # Owner bootstrap and safe seed scripts
+│   │   ├── services/           # Inventory, time, audit services
+│   │   ├── sockets/            # Socket.IO setup and event helpers
+│   │   ├── app.ts
+│   │   └── server.ts
+│   ├── Dockerfile
+│   ├── package.json
+│   └── tsconfig.json
 ├── frontend/
 │   ├── src/
-│   │   ├── components/layout/
-│   │   ├── contexts/              # Auth, cart, Socket.IO
+│   │   ├── components/
+│   │   ├── contexts/
 │   │   ├── pages/
 │   │   │   ├── auth/
 │   │   │   ├── customer/
 │   │   │   └── owner/
-│   │   ├── services/               # API client and Razorpay loader
-│   │   ├── types/
-│   │   ├── App.tsx
-│   │   └── main.tsx
+│   │   ├── services/
+│   │   └── types/
 │   ├── package.json
-│   ├── package-lock.json
-│   ├── tailwind.config.js
-│   ├── tsconfig.json
 │   └── vite.config.ts
-├── backend/
-│   ├── src/
-│   │   ├── __tests__/
-│   │   ├── config/
-│   │   ├── middleware/
-│   │   ├── models/                 # 16 Mongoose models
-│   │   ├── modules/                # Auth, menu, orders, payments, etc.
-│   │   ├── scripts/                # Owner bootstrap and safe seed
-│   │   ├── services/               # Audit, inventory, time
-│   │   ├── sockets/
-│   │   ├── utils/
-│   │   ├── app.ts
-│   │   ├── seed.ts
-│   │   └── server.ts
-│   ├── Dockerfile
-│   ├── package.json
-│   ├── package-lock.json
-│   └── tsconfig.json
 ├── ml-service/
-│   ├── Dockerfile
 │   ├── main.py
 │   ├── models.py
+│   ├── test_main.py
 │   ├── requirements.txt
-│   └── test_main.py
+│   └── Dockerfile
 ├── API_DOCUMENTATION.md
 ├── DATABASE_SCHEMA.md
 ├── DEPLOYMENT_GUIDE.md
-├── IMPLEMENTATION_PLAN.md
-├── IMPLEMENTATION_TRACKER.md
-├── MISSING_MODULES_REPORT.md
 ├── ML_MODEL_REPORT.md
 ├── PROJECT_AUDIT.md
 ├── PROJECT_COMPLETION_AUDIT.md
@@ -545,885 +465,219 @@ QuickBite/
 ├── TESTING_REPORT.md
 ├── docker-compose.yml
 ├── netlify.toml
-├── render.yaml
-├── .dockerignore
-├── .env.example
-├── .gitignore
-└── README.md
-```
-
-## Local Development Setup
->>>>>>> d3742f75ec707820c40f5c930935afe7c48a390b
-
-Traditional college canteens face recurring operational bottlenecks during short lecture breaks and lunch peaks:
-
-<<<<<<< HEAD
-- **Long ordering queues** at the counter during 10–15 minute class intervals.
-- **Unclear food availability**, causing students to wait in line only to discover an item is sold out.
-- **Manual order communication**, leading to missed customizations, shouted token numbers, and counter congestion.
-- **Lack of real-time order tracking**, forcing students to crowd around pickup counters.
-- **Manual payment verification** and difficulty reconciling digital vs. cash counter orders.
-- **Poor visibility into daily margins, ingredient stock, and food waste**, making batch preparation guesswork.
-- **Disconnected customer and kitchen workflows** without synchronized status updates.
-
----
-
-## D. Our Solution
-
-| Traditional Canteen Problem | QuickBite Solution |
-|---|---|
-| Long ordering queues | Online ordering with **ASAP** or **15-minute scheduled pickup slots** and capacity caps |
-| Unclear menu availability | **Live menu & sold-out toggles** broadcast instantaneously via Socket.IO |
-| Manual order handling | Centralized **Owner Live Orders Center** + **3-view Kitchen Display System (KDS)** |
-| Delayed order updates | **Room-scoped Socket.IO events** updating customer tracking pages in real time |
-| Manual payment tracking | **Razorpay Checkout + HMAC verification + webhook reconciliation** + Pay-at-Counter option |
-| FIFO queue bottlenecks | **Multi-factor Intelligent Queue Scheduler** with wait-time anti-starvation boosts |
-| Difficult preparation planning | **Python FastAPI ML service** with 3-tier demand forecasting and AI Prep Planner |
-| Disconnected customer & owner workflows | **Two role-isolated portals** synchronized over a unified API, database, and WebSocket layer |
-
----
-
-## E. Key Features
-
-| Group | Feature | Practical Benefit | Status |
-|---|---|---|---|
-| **Customer Portal** | Registration, Login & Refresh Tokens | Secure student accounts with dietary preferences and favorite items | Implemented |
-| **Customer Portal** | Live Menu, Search & Dietary Filters | Filter by `VEG`, `NON_VEG`, `VEGAN`, category, meal period, and specials | Implemented |
-| **Customer Portal** | Smart Cart & Customization Notes | Persistent cart with item discounts, 5% tax calculation, and prep notes | Implemented |
-| **Customer Portal** | Real-Time Order Tracking & QR Token | Live status timeline, QR code handover token, cancel & per-item reviews | Implemented |
-| **Owner Portal** | Executive Overview & Live Orders | Real-time KPIs, order status transitions (`PLACED` → `COMPLETED`), QR verification | Implemented |
-| **Owner Portal** | Integrated Kitchen Display (KDS) | 3-tab KDS: Order Tickets, Aggregated Prep Batches, Pickup Handover | Implemented |
-| **Owner Portal** | Intelligent Queue Scheduler | Dynamic priority scoring with wait-time anti-starvation and manual override | Implemented |
-| **Owner Portal** | Menu, Categories & Live Sync | Create/edit/archive items, pricing, variable cost, and instant sold-out toggles | Implemented |
-| **Owner Portal** | Inventory, Recipes & Waste Tracking | Recipe-based stock reservation/consumption, movement ledger, waste logging | Implemented |
-| **Payments** | Razorpay + Webhook + Refunds | Server-side order creation, timing-safe HMAC verification, owner refunds | Implemented |
-| **Payments** | Dev Payment Simulator | Non-production test payment flow gated behind `NODE_ENV !== 'production'` | Implemented (Dev Only) |
-| **AI & ML** | Demand Forecasting & Prep Planner | 3-tier ML forecasting (`RandomForestRegressor` / Ridge fallback) + prep targets | Implemented |
-| **AI & ML** | Personalized Recommendations & Queue ETA | Hybrid history/cold-start item scoring and deterministic kitchen ETA | Implemented |
-| **Operations & Security** | Canteen Schedule & Audit Trail | Open/close controls, operating hours, immutable audit log for mutations | Implemented |
-
----
-
-## F. Module-by-Module Explanation
-
-### 1. Customer Portal
-Students and faculty register with name, email, optional student ID, department, phone, and dietary preference (`VEG`, `NON_VEG`, `VEGAN`). On the **Landing Page**, customers browse categories, search items, view ratings and reviews in an item detail modal, toggle favorites, and see personalized recommendations alongside live canteen open/closed status.
-
-From the **Cart Page**, customers choose **ASAP** or a **Scheduled Pickup Slot** (15-minute windows with live capacity status: `AVAILABLE`, `LIMITED`, `FULL`), attach an idempotency key to prevent duplicate orders, and select **Razorpay**, **Pay at Counter**, or (in local dev only) the **Dev Payment Simulator**. After ordering, **Order Tracking** displays a live Socket.IO status stepper, a `QBV2-...` QR code for counter handover, payment retry/cancellation controls, and post-completion per-item star reviews. **My Orders** provides full order history with one-click reorder.
-
-### 2. Food Menu & Category Management
-Owners manage categories (with `mealPeriod`: `BREAKFAST`, `LUNCH`, `SNACKS`, `EVENING`, `ALL_DAY`, and `sortOrder`) and menu items (price, `variableCost`, `prepTimeMinutes`, `dietary`, `allergens`, `discountPercent`, `isSpecialToday`, `isAvailable`, `isSoldOut`, and soft-delete `isArchived`). Every create, update, availability toggle, or archive action emits a public Socket.IO broadcast (`menu:item:created`, `menu:item:updated`, `menu:item:availability_changed`, `menu:item:deleted`) so open customer sessions update immediately without refreshing.
-
-### 3. Cart & Order Management
-Cart state persists in `localStorage` via `CartContext`, calculating item discounts and a server-enforced 5% dining tax. On order submission (`POST /api/v1/orders`), the backend:
-1. Validates canteen operating status (blocking ASAP orders when closed, while optionally allowing scheduled slots).
-2. Verifies idempotency keys to avoid duplicate orders on double-clicks or retries.
-3. Reserves recipe ingredients atomically via `inventory.service.ts` and increments `PickupSlot.reservedCount` if scheduled.
-4. Assigns an incremental daily token (`T-01`, `T-02`, ...), order number (`QB-YYYYMMDD-XXXX`), initial `kitchenPriorityScore`, and unique `qrCodeToken`.
-
-Order lifecycle states: `PLACED` → `CONFIRMED` → `PREPARING` → `READY` → `COMPLETED` (or `CANCELLED`, which releases reserved inventory and pickup slot capacity).
-
-### 4. Owner Portal
-Accessible only to authenticated `OWNER` users via `ProtectedOwnerRoute`, the Owner Portal houses **14 integrated operational views** inside `OwnerLayout`:
-- **Executive Overview** (`/owner/dashboard`) — Today's revenue, gross contribution, gross margin %, active kitchen queue, ready-at-counter count, low-stock count, and 7-day revenue trend.
-- **Live Orders Center** (`/owner/orders`) — Searchable, filterable order table, slide-over detail drawer, stage progression buttons, and QR/token pickup verification modal.
-- **Kitchen Display System (KDS)** (`/owner/kds`) — Touch-optimized view with three modes: **Order Tickets**, **Prep Batches** (aggregates identical items across active tickets), and **Pickup Handover**.
-- **Intelligent Queue** (`/owner/queue`) — Ranks active kitchen tickets by priority score with wait-time anti-starvation boost (`waitMinutes * 2.5`, capped at 40) and owner override capability.
-- **Menu Management** (`/owner/menu`), **Inventory & Recipes** (`/owner/inventory`), **AI Prep Planner** (`/owner/planner`), **Demand Forecasting** (`/owner/forecasting`), **Profit Intelligence** (`/owner/profitability`), **Food Waste Analytics** (`/owner/waste`), **Payment Ledger** (`/owner/payments`), **Sales Reports & CSV Export** (`/owner/sales-reports`), **Audit Trail** (`/owner/audit-logs`), and **Canteen Settings** (`/owner/settings`).
-
-### 5. Real-Time Communication
-Socket.IO (`4.8.1`) runs on the same HTTP server as Express (`backend/src/sockets/index.ts`):
-- **Authentication**: Handshake verifies JWT (`socket.handshake.auth.token` or `Bearer` header). Unauthenticated guests may connect only for public menu and canteen status updates.
-- **Room Scoping**: Owners automatically join `room:owner` and `room:kitchen`; authenticated customers join `room:customer_<userId>`. Subscribing to `join:order` verifies order ownership or `OWNER` role before joining `room:order_<orderId>`.
-- **Events**: Public (`menu:item:*`, `pickup:slot_updated`, `canteen:status_changed`), Scoped (`order:created`, `order:status_updated`, `payment:updated`), Owner-only (`inventory:low_stock`).
-- **Reconnection**: Frontend `SocketContext` configures `reconnectionAttempts: 10` and `reconnectionDelay: 2000`.
-
-### 6. Payment Integration
-QuickBite integrates the official **Razorpay Node.js SDK (`razorpay ^2.9.8`)** alongside the browser **Razorpay Checkout SDK** (`checkout.razorpay.com/v1/checkout.js`):
-- **Server-Side Order Creation** (`POST /api/v1/payments/create-order`): Converts `totalAmount` to paise on the server, validates INR currency, prevents duplicate `Payment` records per order, and returns the Razorpay `order_id` and public `keyId`.
-- **Signature Verification** (`POST /api/v1/payments/verify`): Verifies `HMAC-SHA256(gatewayOrderId + "|" + gatewayPaymentId, RAZORPAY_KEY_SECRET)` using `crypto.timingSafeEqual`, updates both `Payment` (`SUCCESS` / `VERIFIED`) and `Order` (`PAID` / `CONFIRMED`), and triggers inventory consumption.
-- **Webhook Handling** (`POST /api/v1/payments/webhook`): Mounted **before** `express.json()` using `express.raw({ type: 'application/json' })` to verify `X-Razorpay-Signature` against `RAZORPAY_WEBHOOK_SECRET`, with idempotent `WebhookEvent` deduplication.
-- **Pay at Counter & Refunds**: Supports `PAY_AT_COUNTER` orders and owner-initiated Razorpay refunds (`POST /api/v1/payments/:id/refund`).
-- **Dev Simulator**: `POST /api/v1/payments/simulate-success` is strictly blocked in production (`config.validateProductionConfig()` refuses startup if `ENABLE_DEV_PAYMENT_SIMULATOR=true` when `NODE_ENV=production`).
-
-### 7. AI & Smart Canteen Intelligence
-An independent **Python FastAPI microservice (`ml-service/`)** communicates with the Node.js backend over HTTP (`ML_SERVICE_URL`):
-- **Demand Forecasting (`POST /forecast`)**: Uses a **3-tier data sufficiency model**:
-  - `< 10` observations → `INSUFFICIENT_DATA` (returns historical mean without fabricated confidence).
-  - `10–49` observations → `BASELINE_HEURISTIC` (moving average + day-of-week/meal-period signals).
-  - `≥ 50` observations → `TRAINED_MODEL` (`RandomForestRegressor` from `scikit-learn`, with a pure NumPy Ridge Regression fallback on platforms where SciPy C-extensions are restricted), reporting chronological holdout **MAE**, **RMSE**, and **MAPE**.
-- **Personalized Recommendations (`POST /recommendations`)**: Combines user purchase frequency, category affinity, dietary filter matching, and trending popularity (cold-start fallback for guests/new users).
-- **Queue Time Prediction (`POST /queue-predict`)**: Deterministic queueing estimate factoring active kitchen tickets, item prep times, and `kitchenCapacity`.
-
-### 8. Canteen Operations Management
-- **Canteen Operating Settings** (`CanteenSettings` singleton): Persistent manual open/close toggle, scheduled daily hours (`openTime`, `closeTime` evaluated in `CAMPUS_TIMEZONE`), closure banner message, `allowScheduledWhenClosed`, and active `kitchenCapacity` (1–20 workstations).
-- **Audit Trail** (`AuditLog` collection): Append-only log recording actor ID/role, action (`AUTH_REGISTER`, `AUTH_LOGIN`, `ORDER_CREATE`, `PAYMENT_VERIFY`, `MENU_UPDATE`, `INVENTORY_RESTOCK`, `QUEUE_OVERRIDE`, etc.), entity, details JSON, and IP address.
-
-### 9. Authentication & Authorization
-- **Dual-Token JWT**: Short-lived access tokens (`JWT_ACCESS_SECRET`) + hashed refresh tokens (`RefreshToken` collection, `SHA-256` token hash) with automatic rotation in the frontend `apiFetch` interceptor.
-- **Password Security**: `bcryptjs` (`2.4.3`) hashing and Zod strong-password validation (min 8 chars, uppercase, lowercase, digit).
-- **RBAC Middleware**: `authenticate`, `optionalAuth`, and `requireRole('OWNER')` guard protected routes; public registration always assigns `CUSTOMER` role.
-
----
-
-## G. Technology Stack
-
-> All versions below are verified directly from `frontend/package.json`, `backend/package.json`, `ml-service/requirements.txt`, `Dockerfile`s, and `docker-compose.yml`.
-
-| Category | Technology | Verified Version | Purpose |
-|---|---|---|---|
-| **Frontend** | React | `18.3.1` | Component-based Customer & Owner Portals |
-| **Frontend** | TypeScript | `5.7.3` | Static type safety across UI and API models |
-| **Build Tool** | Vite | `6.0.7` | Fast HMR dev server and production bundler |
-| **Styling** | Tailwind CSS | `3.4.17` | Utility-first responsive design system |
-| **Routing** | React Router DOM | `7.1.3` | Client-side routing and protected owner routes |
-| **Charts & UI** | Recharts / Lucide React | `2.15.0` / `0.473.0` | Analytics charts and iconography |
-| **QR Codes** | qrcode.react | `4.2.0` | Customer pickup verification QR rendering |
-| **Backend** | Node.js | `20` (Alpine Docker) | JavaScript runtime for Express API |
-| **Backend** | Express.js | `4.21.2` | REST API routing and middleware |
-| **Validation** | Zod | `3.24.1` | Request payload schema validation |
-| **Security** | Helmet / CORS / Rate Limit | `8.0.0` / `2.8.5` / `7.5.0` | HTTP headers, strict origin allowlist, throttling |
-| **Auth** | jsonwebtoken / bcryptjs | `9.0.2` / `2.4.3` | Access/refresh JWTs and password hashing |
-| **Database** | MongoDB | `7.0` / Atlas | Primary document database |
-| **ODM** | Mongoose | `8.9.5` | Schema modeling, indexing, and queries |
-| **Real-Time** | Socket.IO / Client | `4.8.1` | Bidirectional WebSocket synchronization |
-| **Payments** | Razorpay Node SDK | `2.9.8` | Order creation, HMAC verification, webhooks, refunds |
-| **AI / ML** | Python / FastAPI / Uvicorn | `3.11` / `>=0.115.0` / `>=0.32.0` | ML inference microservice |
-| **ML Libraries** | scikit-learn / NumPy / pandas | `>=1.5.0` / `>=1.26.0` / `>=2.2.0` | Demand forecasting, recommendations, queue ETA |
-| **Testing** | Vitest / Pytest | `3.0.4` / `>=8.3.0` | Backend and ML service test suites |
-| **Containerization** | Docker / Docker Compose | Multi-stage / `3.9` | Containerized backend, ML service, and MongoDB |
-
----
-
-## H. System Architecture
-
-```mermaid
-flowchart TD
-    U["Users (Students & Canteen Owner)"] --> FE["React + Vite Frontend<br/>Hosted on Netlify"]
-    FE --> CP["Customer Portal<br/>Menu · Cart · Tracking · Reviews"]
-    FE --> OP["Owner Portal<br/>Orders · KDS · Queue · Analytics"]
-
-    CP -->|"REST API + JWT"| API["Express.js REST API<br/>Hosted on Render"]
-    OP -->|"REST API + JWT"| API
-
-    CP <-->|"WebSockets"| RT["Socket.IO Server<br/>JWT & Room Scoped"]
-    OP <-->|"WebSockets"| RT
-
-    API --> AUTH["Auth & RBAC Middleware<br/>JWT · Zod · Helmet · Rate Limit"]
-    API --> DB[("MongoDB Atlas<br/>Mongoose ODM")]
-    API --> PAY["Razorpay Gateway<br/>SDK · HMAC · Webhooks"]
-    API --> ML["Python FastAPI ML Service<br/>Forecast · Recommend · Queue ETA"]
-=======
-- Node.js 20 and npm.
-- Python 3.11.
+└── render.yaml
+Local Development
+Prerequisites
+Install the following before starting:
+- Node.js and npm.
+- Python 3.10 or later (use a version compatible with the pinned/resolved Python dependencies in your environment).
+- MongoDB locally or a MongoDB connection string.
 - Git.
-- MongoDB Atlas, local MongoDB, or MongoDB Memory Server for development.
-
-### 1. Clone the repository
-
-```bash
+- Optional: Docker Desktop / Docker Engine for the Compose workflow.
+1. Clone the repository
 git clone https://github.com/SatishReddy2804/QuickBite--College-Canteen-Smart-Ordering-System.git
 cd QuickBite--College-Canteen-Smart-Ordering-System
-```
-
-### 2. Install dependencies
-
-```bash
-cd frontend
-npm ci
-cd ../backend
-npm ci
-cd ../ml-service
-python -m venv .venv
-```
-
-Activate the Python environment:
-
-```powershell
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-```
-
-```bash
-# macOS / Linux
-source .venv/bin/activate
-```
-
-Then install Python requirements:
-
-```bash
-pip install -r requirements.txt
-```
-
-### 3. Configure the frontend
-
-Create `frontend/.env`:
-
-```env
-VITE_API_URL=http://localhost:5000/api/v1
-VITE_SOCKET_URL=http://localhost:5000
-VITE_ENABLE_DEV_PAYMENT_SIMULATOR=true
->>>>>>> d3742f75ec707820c40f5c930935afe7c48a390b
-```
-
-`VITE_API_URL` must include `/api/v1` because the frontend API client appends module paths such as `/auth/login`.
-
-<<<<<<< HEAD
-## I. Application Workflow
-
-```mermaid
-flowchart TD
-    A["Open QuickBite"] --> B["Register or Sign In"]
-    B -->|"Customer Role"| C["Customer Portal"]
-    B -->|"Owner Role"| D["Owner Portal"]
-
-    C --> E["Browse Menu & Filters"]
-    E --> F["Add Items to Cart"]
-    F --> G["Select ASAP or Pickup Slot"]
-    G --> H["Place Order & Pay<br/>Razorpay or Counter"]
-    H --> I["Live Socket.IO Tracking<br/>& QR Pickup Token"]
-    I --> J["Collect Order & Submit Review"]
-
-    D --> K["Executive Dashboard<br/>& Canteen Settings"]
-    K --> L["Manage Menu, Stock<br/>& Prep Planner"]
-    K --> M["Live Orders & KDS<br/>Priority Queue"]
-    M --> N["Advance Status<br/>CONFIRMED → PREPARING → READY"]
-    N --> I
-    N --> O["Verify QR & Complete Handover"]
-=======
-### 4. Configure the backend
-
-Create `backend/.env` for local development:
-
-```env
-NODE_ENV=development
-PORT=5000
-USE_MEMORY_DB=true
-JWT_ACCESS_SECRET=replace_with_a_random_secret_at_least_32_characters
-JWT_REFRESH_SECRET=replace_with_another_random_secret_at_least_32_characters
-CORS_ORIGIN=http://localhost:5173
-SOCKET_CORS_ORIGIN=http://localhost:5173
-ML_SERVICE_URL=http://localhost:8000
-ENABLE_DEV_PAYMENT_SIMULATOR=true
-CAMPUS_TIMEZONE=Asia/Kolkata
-```
-
-For persistent local storage, set `MONGODB_URI` to a local MongoDB or Atlas connection string and do not enable the in-memory database. `USE_MEMORY_DB=true` is supported only outside production; the backend starts MongoDB Memory Server and seeds development data. In-memory data is lost when the process stops.
-
-To create an owner account, set `OWNER_INIT_EMAIL`, `OWNER_INIT_PASSWORD`, and optionally `OWNER_INIT_NAME`, then run this from `backend/`:
-
-```bash
-npm run bootstrap:owner
->>>>>>> d3742f75ec707820c40f5c930935afe7c48a390b
-```
-
-The script connects to the database specified by `MONGODB_URI`. Use the same database as the deployed backend if you intend to provision the hosted owner account. Never share passwords or database connection strings in public files.
-
-<<<<<<< HEAD
-## J. Database Architecture
-
-QuickBite uses **16 Mongoose models** backed by MongoDB. Relationships use `ObjectId` references (`ref`), while order line items (`items[]`), status history (`statusHistory[]`), and recipe ingredients (`ingredients[]`) are embedded for point-in-time snapshot integrity.
-
-```mermaid
-erDiagram
-    USER ||--o{ ORDER : "places"
-    USER ||--o{ REFRESH_TOKEN : "owns"
-    USER ||--o{ REVIEW : "writes"
-    USER ||--o{ AUDIT_LOG : "triggers"
-    CATEGORY ||--o{ MENU_ITEM : "classifies"
-    MENU_ITEM ||--o| RECIPE : "defined_by"
-    MENU_ITEM ||--o{ REVIEW : "receives"
-    INVENTORY ||--o{ INVENTORY_MOVEMENT : "tracks"
-    ORDER ||--o| PAYMENT : "settled_by"
-    ORDER }o--o| PICKUP_SLOT : "reserves"
-```
-
-### Core Collections Summary
-
-| Collection (`Model`) | Key Fields & Embedded Data | Notable Indexes |
-|---|---|---|
-| `User` | `name`, `email`, `passwordHash`, `role` (`CUSTOMER`/`OWNER`), `studentId`, `dietaryPreferences`, `favoriteMenuItems[]` | `email` (unique), `role` |
-| `Category` | `name`, `slug`, `icon`, `sortOrder`, `mealPeriod`, `isActive` | `slug` (unique) |
-| `MenuItem` | `name`, `category` (ref), `price`, `variableCost`, `prepTimeMinutes`, `dietary`, `isSoldOut`, `isArchived` | Compound `{ category, isAvailable, isSoldOut, isArchived }` |
-| `Order` | `orderNumber`, `token`, `customer` (embedded), `items[]` (embedded snapshots), `status`, `paymentStatus`, `qrCodeToken`, `statusHistory[]` | `orderNumber` (unique), `token`, `customer.userId` |
-| `Payment` | `orderId` (ref), `gateway`, `gatewayOrderId`, `gatewayPaymentId`, `amountPaise`, `status`, `reconciliationStatus`, `refundId` | `orderId` (unique), `gatewayOrderId`, `gatewayPaymentId` |
-| `PickupSlot` | `date`, `startTime`, `endTime`, `windowLabel`, `maxCapacity`, `reservedCount`, `status` | Compound `{ date, startTime }` (unique) |
-| `Inventory` & `Recipe` | Raw stock (`availableQty`, `reservedQty`, `reorderThreshold`) and per-item ingredient requirements | `Inventory.name` (unique), `Recipe.menuItemId` (unique) |
-| `InventoryMovement` & `WasteRecord` | Stock ledger (`RESTOCK`, `RESERVE`, `CONSUME`, `RELEASE`, `WASTE`) and end-of-day waste logs | `ingredientId`, `orderId`, `WasteRecord.date` |
-| `CanteenSettings` | Singleton (`key: 'DEFAULT'`) for `isOpen`, `openTime`, `closeTime`, `kitchenCapacity`, `closureMessage` | `key` (unique) |
-| `RefreshToken`, `WebhookEvent`, `AuditLog` | Hashed refresh tokens, idempotent Razorpay webhook IDs, immutable mutation audit trail | `tokenHash` (unique), `eventId` (unique), `AuditLog.action` |
-| `PreparationSuggestion` & `Review` | Daily ML prep recommendations with owner approval status and 1–5 star item reviews | `{ date, mealPeriod }`, `{ customerId, menuItemId }` |
-
-> See [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) for detailed field specifications.
-
----
-
-## K. API Architecture
-
-> All API routes below are mounted under `/api/v1` in `backend/src/app.ts` (except `/health` at root) and verified directly from `backend/src/modules/*/*.routes.ts`. No formal OpenAPI spec is present.
-
-| Module | Method | Endpoint | Auth / Role | Purpose |
-|---|---|---|---|---|
-| **Health** | `GET` | `/health` | Public | Reports service, MongoDB connectivity (`503` if down), Razorpay status |
-| **Auth** | `POST` | `/api/v1/auth/register` | Public (Rate-limited) | Register new `CUSTOMER` account |
-| **Auth** | `POST` | `/api/v1/auth/login` | Public (Rate-limited) | Authenticate & issue access + refresh JWTs |
-| **Auth** | `POST` | `/api/v1/auth/refresh` | Public | Rotate refresh token and issue new access token |
-| **Auth** | `GET` | `/api/v1/auth/me` | Authenticated | Fetch current user profile |
-| **Auth** | `POST` | `/api/v1/auth/logout` | Optional Auth | Revoke refresh token |
-| **Auth** | `GET` / `POST` | `/api/v1/auth/favorites` · `/favorites/:menuItemId` | Authenticated | List or toggle favorite menu items |
-| **Menu** | `GET` | `/api/v1/menu` · `/categories` · `/:id` | Public | Browse menu items, active categories, and item details |
-| **Menu** | `POST` / `PUT` / `PATCH` / `DELETE` | `/api/v1/menu` · `/:id` · `/:id/availability` · `/categories` | `OWNER` | Create, update, toggle availability/sold-out, archive items, add category |
-| **Orders** | `POST` / `GET` | `/api/v1/orders` · `/my` | Authenticated | Place order (with idempotency key) & view customer order history |
-| **Orders** | `GET` / `POST` | `/api/v1/orders/:id` · `/:id/cancel` | Order Owner / `OWNER` | View order details or cancel eligible order |
-| **Orders** | `GET` / `PATCH` / `POST` | `/api/v1/orders/owner/all` · `/:id/status` · `/verify-pickup` | `OWNER` | Manage all orders, advance status, verify QR/token handover |
-| **Payments** | `POST` | `/api/v1/payments/create-order` · `/verify` · `/mark-failed` · `/pay-at-counter` | Authenticated | Create Razorpay order, HMAC verify, mark failure, or select counter pay |
-| **Payments** | `POST` | `/api/v1/payments/simulate-success` | Authenticated (Dev Only) | Simulate payment success (disabled in production) |
-| **Payments** | `POST` | `/api/v1/payments/webhook` | Razorpay HMAC | Raw-body webhook handler for payment/refund events |
-| **Payments** | `GET` / `POST` | `/api/v1/payments/summary` · `/owner/list` · `/:id/refund` | `OWNER` | Payment ledger, KPIs, and refund initiation |
-| **Pickup** | `GET` | `/api/v1/pickup/slots` | Public | Retrieve pickup time slots and capacity for a date |
-| **Kitchen** | `GET` / `PATCH` | `/api/v1/kitchen/kds` · `/queue` · `/queue/:orderId/override` | `OWNER` | KDS 3-view feed, intelligent queue, manual priority override |
-| **Inventory** | `GET` / `POST` / `PUT` | `/api/v1/inventory` · `/movements` · `/reorder-suggestions` | `OWNER` | Manage raw stock, audit movements, reorder alerts |
-| **Inventory** | `GET` / `POST` | `/api/v1/inventory/recipes` · `/waste` | `OWNER` | Recipe ingredient mappings and food waste incident logs |
-| **Analytics** | `GET` | `/api/v1/analytics/recommendations` | Optional Auth | Personalized or cold-start menu recommendations |
-| **Analytics** | `GET` / `POST` | `/api/v1/analytics/overview` · `/planner` · `/planner/action` · `/forecasting` · `/profitability` · `/reports/sales` · `/audit-logs` | `OWNER` | KPIs, AI prep planner, ML forecasts, margins, CSV sales report, audit logs |
-| **Settings** | `GET` / `PUT` | `/api/v1/settings/canteen` | Public (`GET`) / `OWNER` (`PUT`) | View or update canteen open/close status, schedule, and capacity |
-| **Reviews** | `GET` / `POST` | `/api/v1/reviews/summary` · `/menu/:menuItemId` · `/` | Public (`GET`) / Auth (`POST`) | View item ratings/reviews or submit review for completed order |
-
-**ML Microservice (`ml-service/`)**: `GET /health`, `POST /forecast`, `POST /recommendations`, `POST /queue-predict`.
-
----
-
-## L. Project Structure
-
-```text
-QuickBite/
-├── frontend/
-│   ├── src/
-│   │   ├── components/layout/    # Navbar, Footer
-│   │   ├── contexts/             # AuthContext, CartContext, SocketContext
-│   │   ├── pages/
-│   │   │   ├── auth/             # LoginPage, RegisterPage
-│   │   │   ├── customer/         # LandingPage, CartPage, OrderTrackingPage, MyOrdersPage
-│   │   │   └── owner/            # OwnerLayout + 14 Owner Portal modules
-│   │   ├── services/             # api.ts (refresh interceptor), razorpay.ts
-│   │   ├── types/                # Shared TypeScript interfaces
-│   │   └── App.tsx               # Customer & Protected Owner routes
-│   ├── package.json
-│   ├── tailwind.config.js
-│   └── vite.config.ts
-├── backend/
-│   ├── src/
-│   │   ├── __tests__/            # Vitest unit/architecture tests
-│   │   ├── config/               # Env parsing & validateProductionConfig()
-│   │   ├── middleware/           # auth.ts (JWT/RBAC), errorHandler.ts
-│   │   ├── models/               # 16 Mongoose schemas
-│   │   ├── modules/              # auth, menu, orders, payments, pickup, kitchen,
-│   │   │                         # inventory, analytics, settings, reviews
-│   │   ├── scripts/              # bootstrapOwner.ts, seedProductionSafe.ts
-│   │   ├── services/             # audit.ts, inventory.service.ts, time.service.ts
-│   │   ├── sockets/              # Socket.IO server, JWT auth, room broadcasts
-│   │   ├── utils/                # Pino logger
-│   │   ├── app.ts                # Express app factory
-│   │   ├── server.ts             # Startup, MongoDB connection, graceful shutdown
-│   │   └── seed.ts               # Local demo seeder (--confirm-reset required)
-│   ├── Dockerfile
-│   └── package.json
-├── ml-service/
-│   ├── main.py                   # FastAPI app & ML endpoints
-│   ├── models.py                 # Pydantic request/response schemas
-│   ├── requirements.txt
-│   ├── test_main.py              # Pytest suite
-│   └── Dockerfile
-├── docker-compose.yml            # MongoDB 7.0 + ML Service + Backend
-├── netlify.toml                  # Frontend build & SPA redirect rules
-├── render.yaml                   # Render blueprint for Backend & ML Service
-├── .env.example                  # Environment variable template
-└── README.md
-```
-
----
-
-## M. Installation and Local Setup
-
-### Prerequisites
-- **Git**
-- **Node.js** v20+ and **npm**
-- **Python** 3.11+ and **pip**
-- **MongoDB Atlas** account, local MongoDB (`mongod`), or Docker (or `USE_MEMORY_DB=true` in `backend/.env` for local development)
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/SatishReddy2804/QuickBite--College-Canteen-Smart-Ordering-System.git
-cd QuickBite--College-Canteen-Smart-Ordering-System
-```
-
-### 2. Backend Setup
-
-```bash
+2. Configure environment files
+Copy the root .env.example values into the appropriate service-specific .env files:
+- backend/.env for the Node.js API.
+- ml-service/.env for the Python service, if local overrides are needed.
+- frontend/.env for Vite-exposed variables.
+Use your own secrets and provider credentials. Do not commit .env files.
+3. Install backend dependencies
 cd backend
-npm install
-```
-
-Create `backend/.env` using placeholders from `.env.example` (never commit `.env`), then:
-
-```bash
-# Development server (hot reload)
-npm run dev
-
-# Build TypeScript & run production bundle
+npm ci
 npm run build
-npm start
-
-# Optional: seed local demo data (refuses to run in production)
-npm run seed:demo
-
-# Safe additive production bootstrap
-npm run bootstrap:owner
-npm run seed:production-safe
-
-# Run tests
-npm test
-```
-
-### 3. ML Service Setup
-
-```bash
-cd ml-service
-pip install -r requirements.txt
-
-# Start FastAPI server on port 8000
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
-
-# Run ML tests
-pytest test_main.py -v
-```
-
-### 4. Frontend Setup
-
-```bash
+npm run dev
+The backend development server uses port 5000 by default. Its API base is http://localhost:5000/api/v1.
+4. Install frontend dependencies
+In a second terminal:
 cd frontend
-npm install
-
-# Start Vite development server (port 5173)
+npm ci
 npm run dev
+Vite normally serves the frontend at http://localhost:5173.
+5. Run the Python intelligence service
+In a third terminal:
+cd ml-service
+python -m venv .venv
+Activate the environment:
 
-# Type-check and build production assets
-npm run build
-```
+Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+macOS / Linux
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+The ML service health endpoint is http://localhost:8000/health.
+6. Database and owner bootstrap
+Make sure MongoDB is running and MONGODB_URI points to the intended database.
 
-### 5. Docker Setup
+The backend package provides these scripts:
+npm run seed:production-safe
+npm run bootstrap:owner
+Use the safe seed script for non-destructive seeding. The seed and seed:demo scripts invoke the demo seed with --confirm-reset; inspect backend/src/seed.ts before running them because demo seeding is destructive and can clear existing collections. Do not run destructive seeding against a production database.
 
-`docker-compose.yml` orchestrates `mongodb` (`mongo:7.0` on `27017`), `ml-service` (port `8000`), and `backend` (port `5000`) with health checks:
+The owner bootstrap script reads its configuration from the backend environment. Set a unique owner email and a strong password in your local environment; never copy example credentials into a public repository.
+7. Open QuickBite
+- Frontend: http://localhost:5173
+- Backend health: http://localhost:5000/health
+- Backend API base: http://localhost:5000/api/v1
+- ML health: http://localhost:8000/health
+Start MongoDB, the ML service, the backend, and the frontend in that order when running them separately.
+Environment Configuration
+The checked-in .env.example is the starting point. The table below groups the variables by service; values are intentionally omitted.
+Backend (backend/.env)
+Variable	Purpose
+NODE_ENV	Runtime environment (development / production).
+PORT	HTTP server port.
+MONGODB_URI	MongoDB connection string.
+JWT_ACCESS_SECRET	Access-token signing secret.
+JWT_REFRESH_SECRET	Refresh-token signing secret.
+JWT_ACCESS_EXPIRY	Access-token lifetime.
+JWT_REFRESH_EXPIRY	Refresh-token lifetime.
+CORS_ORIGIN	Comma-separated allowed frontend origins.
+SOCKET_CORS_ORIGIN	Socket.IO allowed origins.
+ML_SERVICE_URL	Base URL of the Python FastAPI service.
+RAZORPAY_KEY_ID	Razorpay key ID.
+RAZORPAY_KEY_SECRET	Razorpay API secret.
+RAZORPAY_WEBHOOK_SECRET	Razorpay webhook signing secret.
+OWNER_INIT_EMAIL	Initial owner bootstrap email.
+OWNER_INIT_PASSWORD	Initial owner bootstrap password.
+OWNER_INIT_NAME	Initial owner display name.
+CAMPUS_TIMEZONE	Campus timezone used by time-sensitive operations.
+ENABLE_DEV_PAYMENT_SIMULATOR	Enables the development payment simulator; production configuration rejects it.
+ALLOW_COUNTER_ONLY_PAYMENTS	Production configuration switch for explicitly allowing counter-only payments without Razorpay credentials.
+ML service (ml-service/.env)
+Variable	Purpose
+PORT	Service port.
+PYTHON_ENV	Python service environment label.
+CORS_ORIGINS	Comma-separated allowed origins.
+MODEL_DIR	Model directory setting.
+DISABLE_SKLEARN	Optional switch to bypass scikit-learn loading and use the NumPy Ridge fallback.
+FORCE_SKLEARN	Windows override to attempt scikit-learn loading.
+Frontend (frontend/.env)
+Variable	Purpose
+VITE_API_URL	Backend API base URL.
+VITE_SOCKET_URL	Socket.IO server URL.
+VITE_RAZORPAY_KEY_ID	Public Razorpay key ID used by the browser checkout integration.
+VITE_APP_NAME	Application display name.
+VITE_ENABLE_DEV_PAYMENT_SIMULATOR	Frontend visibility/configuration for the development simulator.
+Only variables prefixed with VITE_ are exposed to the browser bundle. Never place private secrets in frontend variables. Keep backend secrets server-side and use real provider credentials only in a secure deployment environment.
+Docker
+The repository contains:
+- backend/Dockerfile
+- ml-service/Dockerfile
+- docker-compose.yml
+The Compose file defines MongoDB, the ML service, and the backend. The frontend is not a Compose service in the checked-in configuration; it can be run with the local Vite commands above or deployed through Netlify.
 
-```bash
-docker-compose up --build
-=======
-### 5. Run the three services
-
-**Terminal 1 — ML service (from `ml-service/`):**
-
-```bash
-python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
-```
-
-**Terminal 2 — Backend (from `backend/`):**
-
-```bash
-npm run dev
->>>>>>> d3742f75ec707820c40f5c930935afe7c48a390b
-```
-
-**Terminal 3 — Frontend (from `frontend/`):**
-
-<<<<<<< HEAD
-## N. Production Deployment
-
-```mermaid
-flowchart TD
-    DEV["GitHub Repository"] -->|"Auto-Deploy"| NET["Netlify<br/>Frontend Build & CDN"]
-    DEV -->|"Docker Blueprint"| RENDER_BE["Render Web Service<br/>Express API + Socket.IO"]
-    DEV -->|"Docker Blueprint"| RENDER_ML["Render Web Service<br/>FastAPI ML Service"]
-
-    USER["Students & Canteen Owner"] -->|"HTTPS"| NET
-    NET -->|"API & WebSockets"| RENDER_BE
-    RENDER_BE -->|"Mongoose"| DB[("MongoDB Atlas")]
-    RENDER_BE -->|"HTTP Inference"| RENDER_ML
-    RENDER_BE -->|"SDK & Webhooks"| PAY["Razorpay Gateway"]
-```
-
-| Component | Platform | Responsibility |
-|---|---|---|
-| **Frontend** | **Netlify** (`https://quickbite4clg.netlify.app`) | Hosts Vite production bundle (`npm ci && npm run build`, publish `dist`) with SPA redirects (`netlify.toml`) |
-| **Backend & Socket.IO** | **Render** (`https://quickbite-college-canteen-smart-ordering.onrender.com`) | Hosts Dockerized Node.js 20 Express REST API & Socket.IO server (`node dist/server.js`, health check `/health`) |
-| **ML Service** | **Render** (`render.yaml`) | Hosts Dockerized Python 3.11 FastAPI service (`uvicorn main:app`, health check `/health`) |
-| **Database** | **MongoDB Atlas** | Managed persistent database for all 16 collections |
-| **Payments** | **Razorpay** | Payment gateway checkout, HMAC verification, webhooks, and refunds |
-| **Source Control** | **GitHub** | Version control and deployment triggers |
-
-> **Deployment Security Note:** Frontend variables (`VITE_*`) are bundled into client JavaScript and are public. All secrets (`MONGODB_URI`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`) must live exclusively in Render environment variables.
-
----
-
-## O. Environment Variables
-
-> Values are omitted intentionally. See `.env.example` for placeholder formats.
-
-### Frontend (`frontend/.env`)
-
-| Variable | Purpose | Sensitive? | Required? |
-|---|---|---|---|
-| `VITE_API_URL` | Backend REST API base URL (`/api/v1`) | No | Yes |
-| `VITE_SOCKET_URL` | Socket.IO server base URL | No | Yes |
-| `VITE_RAZORPAY_KEY_ID` | Public Razorpay key ID for Checkout SDK | No | Required for Razorpay |
-| `VITE_APP_NAME` | Application display name | No | Optional |
-| `VITE_ENABLE_DEV_PAYMENT_SIMULATOR` | Shows dev simulator option in non-prod UI | No | Optional (Dev only) |
-
-### Backend (`backend/.env`)
-
-| Variable | Purpose | Sensitive? | Required? |
-|---|---|---|---|
-| `NODE_ENV` | `development` or `production` | No | Yes |
-| `PORT` | HTTP server port (default `5000`) | No | Optional |
-| `MONGODB_URI` | MongoDB Atlas / local connection string | **Yes** | Yes (in production) |
-| `USE_MEMORY_DB` | Starts `mongodb-memory-server` when `true` in dev | No | Optional (Dev only) |
-| `JWT_ACCESS_SECRET` | Access token signing secret (≥ 32 chars in prod) | **Yes** | Yes |
-| `JWT_REFRESH_SECRET` | Refresh token signing secret (≥ 32 chars in prod) | **Yes** | Yes |
-| `JWT_ACCESS_EXPIRY` / `JWT_REFRESH_EXPIRY` | Token TTLs (defaults `15m` / `7d`) | No | Optional |
-| `CORS_ORIGIN` | Comma-separated allowed origins (no `*` in prod) | No | Yes (in production) |
-| `SOCKET_CORS_ORIGIN` | Optional Socket.IO origin allowlist | No | Optional |
-| `ML_SERVICE_URL` | Base URL for Python FastAPI ML service | No | Optional |
-| `RAZORPAY_KEY_ID` | Razorpay API Key ID | Config Secret | Required unless counter-only |
-| `RAZORPAY_KEY_SECRET` | Razorpay API Secret for HMAC & refunds | **Yes** | Required unless counter-only |
-| `RAZORPAY_WEBHOOK_SECRET` | Secret for verifying Razorpay webhooks | **Yes** | Required for webhooks |
-| `ALLOW_COUNTER_ONLY_PAYMENTS` | Allows prod startup without Razorpay keys (`true`) | No | Optional |
-| `ENABLE_DEV_PAYMENT_SIMULATOR` | Enables test simulator (`false`/omitted in prod) | No | Optional (Dev only) |
-| `OWNER_INIT_EMAIL` / `OWNER_INIT_PASSWORD` / `OWNER_INIT_NAME` | Initial owner bootstrap credentials | **Yes** | For `bootstrap:owner` |
-| `CAMPUS_TIMEZONE` | IANA timezone for slots & schedule (`Asia/Kolkata`) | No | Optional |
-
-### ML Service (`ml-service/.env`)
-
-| Variable | Purpose | Sensitive? | Required? |
-|---|---|---|---|
-| `PORT` | Uvicorn port (default `8000`) | No | Optional |
-| `PYTHON_ENV` | `development` or `production` | No | Optional |
-| `CORS_ORIGINS` | Allowed origins for FastAPI CORS middleware | No | Optional |
-
----
-
-## P. Testing and Quality Assurance
-
-### Test Files Present
-- **Backend**: `backend/src/__tests__/core.test.ts` (Vitest `3.0.4`) — tests Express app initialization, 5% dining GST tax invariant, and queue starvation-boost calculation.
-- **ML Service**: `ml-service/test_main.py` (Pytest `>=8.3.0`, FastAPI `TestClient`) — tests `/health`, 3-tier `/forecast` (`INSUFFICIENT_DATA`, `BASELINE_HEURISTIC`, `TRAINED_MODEL`), `/recommendations` (cold-start & personalized), and `/queue-predict`.
-- **Frontend**: No automated unit test runner configured in `frontend/package.json`; validated via TypeScript (`tsc`) and Vite production build (`npm run build`).
-
-### Verification Results Observed in Repository Inspection
-- **Backend Vitest** (`npm run test`): **3 passed** (1 test file: `core.test.ts`).
-- **ML Service Pytest** (`python -m pytest test_main.py -v`): **5 passed** (all 5 test cases in `test_main.py`).
-- **Frontend Build** (`npm run build` — `tsc && vite build`): **Passed** (0 TypeScript errors, 2066 modules bundled).
-- **Not Executed**: Live end-to-end browser/Socket.IO integration tests against a live MongoDB Atlas + Razorpay sandbox.
-
----
-
-## Q. Documentation and Project Reports
-
-| Document | Description |
-|---|---|
-| [SYSTEM_ARCHITECTURE.md](./SYSTEM_ARCHITECTURE.md) | High-level system architecture and service communication |
-| [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) | Detailed REST API endpoint reference |
-| [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) | MongoDB collection schemas and data relationships |
-| [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) | Production deployment guide for Netlify, Render, and Docker |
-| [ML_MODEL_REPORT.md](./ML_MODEL_REPORT.md) | Machine learning pipeline, tiers, and validation metrics |
-| [TESTING_REPORT.md](./TESTING_REPORT.md) | Testing scope and verification report |
-| [SECURITY_CHECKLIST.md](./SECURITY_CHECKLIST.md) | Application security checklist |
-| [SECURITY_REMEDIATION_REPORT.md](./SECURITY_REMEDIATION_REPORT.md) | Security audit and remediation summary |
-| [PROJECT_AUDIT.md](./PROJECT_AUDIT.md) | Initial codebase audit findings |
-| [PROJECT_COMPLETION_AUDIT.md](./PROJECT_COMPLETION_AUDIT.md) | Feature completion audit across modules |
-| [MISSING_MODULES_REPORT.md](./MISSING_MODULES_REPORT.md) | Audit of missing or partial modules |
-| [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md) | Phased engineering implementation plan |
-| [IMPLEMENTATION_TRACKER.md](./IMPLEMENTATION_TRACKER.md) | Module implementation tracking |
-
----
-
-## R. Repository Activity Highlights
-
-Recent commits verified from repository Git history:
-- `d63e53d` — Modified credentials
-- `ba376b5` — Fix fail to fetch
-- `d2f4e66` — fix deployment bugs
-- `8fb9d09` — Login fix
-- `3d6d7ac` — Modified read me
-- `6a355d6` — Quick Bite
-- `72296b8` — Initial commit
-
----
-
-## S. Security
-
-- **Authentication**: JWT access/refresh token pair (`jsonwebtoken`), `SHA-256` hashed refresh tokens stored in MongoDB, `bcryptjs` password hashing, and auth endpoint rate limiting (25 requests per 15 minutes).
-- **Authorization**: Strict RBAC via `authenticate` and `requireRole('OWNER')` middleware; public `/auth/register` never grants `OWNER` privileges.
-- **API & Input Safety**: `helmet` security headers, strict non-wildcard `cors` allowlist when credentials are enabled, global rate limiting (`500` req / 15 min), Zod request validation, and centralized error handling.
-- **Payment Security**: Server-side paise calculation, `crypto.timingSafeEqual` HMAC-SHA256 verification for Razorpay payments and raw-body webhooks, idempotent `WebhookEvent` deduplication, and `validateProductionConfig()` refusing startup if weak secrets or `ENABLE_DEV_PAYMENT_SIMULATOR=true` are detected in production.
-- **Real-Time Security**: Socket.IO verifies JWTs during handshake and validates order ownership or `OWNER` role before admitting clients to `room:order_<id>`.
-
-> **Security Notice:** Never commit `.env` files, MongoDB credentials, JWT secrets, Razorpay secrets, private API credentials, or other sensitive configuration to version control. Store all production secrets in Render environment variables or your secure deployment platform's secret manager.
-
----
-
-## T. Future Enhancements (Planned)
-
-- **Multi-Canteen & Multi-Vendor Support**: Isolate menus, kitchens, and settings per campus food court outlet.
-- **Camera-Based QR Scanner in Owner Portal**: Direct webcam/mobile QR scanning inside the Live Orders handover modal.
-- **Automated Frontend E2E & Component Test Suite**: Playwright/Vitest UI tests covering checkout, Razorpay callbacks, and KDS synchronization.
-- **Push / SMS / Email Notifications**: Out-of-band alerts when an order transitions to `READY`.
-- **Automated Model Retraining Pipeline**: Scheduled retraining jobs persisting trained `joblib` artifacts across Render restarts.
-
----
-
-## U. Contributing
-
-Contributions, bug reports, UI/UX improvements, and documentation updates are welcome:
-
-1. Fork the repository.
-2. Create a feature branch (`git checkout -b feature/your-feature`).
-3. Make your changes and run relevant checks (`npm test`, `npm run build`, `pytest`).
-4. Commit your changes with clear messages.
-5. Open a Pull Request describing the change and verification performed.
-
----
-
-## V. License
-
-No `LICENSE` file is currently provided in this repository. All rights remain with the repository owner unless a license is added.
-
----
-
-<div align="center">
-
-### QuickBite – College Canteen Smart Ordering System
-
-*Smart Ordering. Faster Service. Better Campus Dining.*
-
-[Live Application](https://quickbite4clg.netlify.app) · [GitHub Repository](https://github.com/SatishReddy2804/QuickBite--College-Canteen-Smart-Ordering-System)
-
-Built with care for modern campus dining.
-=======
-```bash
-npm run dev
-```
-
-Open the Vite URL printed in the terminal (normally `http://localhost:5173`). The customer portal is at `/`; owner pages are under `/owner` and require an OWNER account.
-
-## Docker Setup
-
-`docker-compose.yml` defines MongoDB 7.0 with a named volume, the Python ML service on port `8000`, and the Node backend on port `5000`.
-
-```bash
+Build and start the Compose services from the repository root:
 docker compose up --build
-```
-
-Stop the stack:
-
-```bash
+To run in the background:
+docker compose up --build -d
+To stop the services:
 docker compose down
-```
-
-Remove the local database volume only if you intentionally want to delete its data:
-
-```bash
+To stop and remove the named MongoDB data volume as well (destructive to local database data):
 docker compose down -v
-```
+The Compose file maps MongoDB to 27017, the backend to 5000, and the ML service to 8000. MongoDB data is stored in the mongodb_data named volume.
 
-> **Docker security note:** The inspected Compose file contains hard-coded development JWT values and a fixed CORS example. Do not use those values for shared or production environments. Replace them with securely injected environment variables before using Compose beyond isolated local development. The Compose file uses a local MongoDB container; it is separate from the hosted MongoDB Atlas database.
+Configuration caution: the checked-in Compose file contains development/demo secret values and local CORS origins. Replace these with secure local-only values before using the stack beyond a disposable development environment. Do not reuse them in production.
+Deployment
+The repository includes deployment configuration for a Netlify frontend and two Render Docker services.
+Component	Configured platform	Configuration
+Frontend	Netlify	netlify.toml builds from frontend, runs npm ci && npm run build, and publishes dist.
+Node.js API	Render	render.yaml defines a Docker web service rooted at backend.
+Python ML API	Render	render.yaml defines a Docker web service rooted at ml-service.
+Database	MongoDB	Supply MONGODB_URI to the backend; the Render descriptor expects it as a secret value.
+Payments	Razorpay	Supply credentials and configure the webhook in the Razorpay dashboard.
+Known project URLs
+- Frontend: https://quickbite4clg.netlify.app
+- Backend: https://quickbite-college-canteen-smart-ordering.onrender.com
+- GitHub: QuickBite repository
+These are the project URLs supplied for this README. They are not a live health-check result. Confirm service status and current environment variables in the hosting dashboards before relying on them.
 
-Docker execution was not verified during this README generation session.
+Before deploying:
+1. Set a production MongoDB connection string.
+2. Set unique, strong JWT access and refresh secrets.
+3. Set the exact frontend origins in CORS_ORIGIN and SOCKET_CORS_ORIGIN.
+4. Set ML_SERVICE_URL to the deployed FastAPI service URL.
+5. Configure Razorpay credentials and webhook secret if online payments are required.
+6. Ensure ENABLE_DEV_PAYMENT_SIMULATOR is not enabled in production.
+7. Configure owner bootstrap credentials securely.
+8. Verify /health, customer login, owner access, ordering, Socket.IO, and payment flows after deployment.
+See [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) for the repository's deployment notes.
+Testing
+Available test commands
+Backend
+cd backend
+npm test
+npm run build
+Python ML service
+cd ml-service
+python -m pytest -v
+Frontend production build and type-check
+cd frontend
+npm run build
+The repository contains backend Vitest files under backend/src/__tests__/ and Python tests in ml-service/test_main.py.
 
-## Production Deployment
+The checked-in TESTING_REPORT.md records a prior verification snapshot (dated November 27, 2026) and reports passing results for the checks listed there. Treat that report as historical documentation, not proof that the current checkout has just been executed successfully. Re-run the commands above in your environment to verify the current state.
+Security Notes
+Security-related implementation visible in the source includes:
+- Password hashing with bcryptjs.
+- JWT-based authentication and role middleware.
+- Customer/owner route separation.
+- Zod validation in mutating workflows.
+- Helmet middleware and API rate limiting.
+- CORS origin checks for Express and Socket.IO.
+- Socket token validation when credentials are supplied.
+- Ownership checks before joining order-specific socket rooms.
+- Server-side order price calculation.
+- Razorpay HMAC signature verification using timing-safe comparison.
+- Webhook signature validation and duplicate-event handling.
+- Audit recording in selected operational workflows.
+Important: the repository's SECURITY_CHECKLIST.md, SECURITY_REMEDIATION_REPORT.md, PROJECT_AUDIT.md, and PROJECT_COMPLETION_AUDIT.md contain claims and audit findings that are not fully consistent with one another. The README therefore describes mechanisms verified in the source rather than treating every checklist item as a blanket certification. Perform an independent security review before production use, particularly around deployment secrets, owner bootstrap, payment configuration, order-state transitions, and database operational procedures.
 
-| Component | Platform/configuration | Responsibility |
-|---|---|---|
-| Frontend | Netlify | React/Vite customer and owner application |
-| Backend | Render Docker web service | Node.js/Express API and Socket.IO |
-| ML service | Render Docker web service | Python FastAPI forecasting and recommendation service |
-| Database | MongoDB Atlas | Persistent application data |
-| Payments | Razorpay | External payment gateway |
-| Source | GitHub | Version control and deployment source |
-
-- **Live application:** [quickbite4clg.netlify.app](https://quickbite4clg.netlify.app)
-- **Backend API:** [quickbite-college-canteen-smart-ordering.onrender.com](https://quickbite-college-canteen-smart-ordering.onrender.com)
-- **GitHub:** [QuickBite repository](https://github.com/SatishReddy2804/QuickBite--College-Canteen-Smart-Ordering-System)
-
-The Netlify configuration uses `frontend` as its base directory, runs `npm ci && npm run build`, publishes `dist`, and rewrites application routes to `index.html`. The Render Blueprint defines Docker services for the backend and ML service. Backend environment configuration supplies the MongoDB connection string, ML service URL, CORS origins, JWT secrets, and payment settings. Razorpay secrets belong on the backend only, never in frontend build variables.
-
-## Environment Variables
-
-Only variables read by the current source are listed below. Never place real values in README files or commit secret-bearing environment files.
-
-### Frontend (`frontend/.env`)
-
-| Variable | Purpose | Sensitive? |
-|---|---|---|
-| `VITE_API_URL` | Node API base URL; include `/api/v1` | No |
-| `VITE_SOCKET_URL` | Socket.IO server origin | No |
-| `VITE_ENABLE_DEV_PAYMENT_SIMULATOR` | Development simulator UI flag | No; development only |
-
-`VITE_APP_NAME` and `VITE_RAZORPAY_KEY_ID` appear in the root example template but are not read by the inspected frontend source, so they are not listed as active frontend requirements.
-
-### Backend (`backend/.env` / Render)
-
-| Variable | Purpose | Sensitive? |
-|---|---|---|
-| `NODE_ENV` | Runtime and production-validation mode | No |
-| `PORT` | HTTP server port | No |
-| `MONGODB_URI` | MongoDB connection string | **Yes** |
-| `USE_MEMORY_DB` | Enables in-memory MongoDB in non-production development | No |
-| `JWT_ACCESS_SECRET` | Access-token signing secret | **Yes** |
-| `JWT_REFRESH_SECRET` | Refresh-token signing secret | **Yes** |
-| `JWT_ACCESS_EXPIRY` | Access-token lifetime | No |
-| `JWT_REFRESH_EXPIRY` | Refresh-token lifetime | No |
-| `CORS_ORIGIN` | Comma-separated allowed browser origins | No |
-| `SOCKET_CORS_ORIGIN` | Allowed Socket.IO browser origins | No |
-| `ML_SERVICE_URL` | FastAPI service base URL | No |
-| `RAZORPAY_KEY_ID` | Razorpay API key identifier | Public identifier; configure server-side |
-| `RAZORPAY_KEY_SECRET` | Razorpay API secret | **Yes** |
-| `RAZORPAY_WEBHOOK_SECRET` | Webhook signature secret | **Yes** |
-| `ALLOW_COUNTER_ONLY_PAYMENTS` | Allows production without gateway credentials when explicitly enabled | No |
-| `ENABLE_DEV_PAYMENT_SIMULATOR` | Requests development simulator; code disables it in production | No; development only |
-| `OWNER_INIT_EMAIL` | Initial owner account email | Configuration data |
-| `OWNER_INIT_PASSWORD` | Initial owner bootstrap password | **Yes** |
-| `OWNER_INIT_NAME` | Initial owner display name | No |
-| `CAMPUS_TIMEZONE` | Campus scheduling timezone | No |
-| `LOG_LEVEL` | Backend logger level | No |
-
-### ML service
-
-| Variable | Purpose | Sensitive? |
-|---|---|---|
-| `PORT` | FastAPI listening port | No |
-| `PYTHON_ENV` | Deployment environment label | No |
-| `CORS_ORIGINS` | Allowed origins for browser access to ML API | No |
-| `DISABLE_SKLEARN` | Forces NumPy Ridge fallback | No |
-| `FORCE_SKLEARN` | Allows scikit-learn loading on Windows when normally skipped | No |
-
-## Testing and Implementation Status
-
-### Tests present
-
-| Area | Framework / command | Source | Coverage |
-|---|---|---|---|
-| Backend | Vitest — `npm test` | `backend/src/__tests__/core.test.ts` | 3 tests: Express app creation, 5% tax invariant, and queue starvation-prevention calculation |
-| ML service | pytest — `python -m pytest -v test_main.py` | `ml-service/test_main.py` | 5 tests: health, insufficient-data forecast, baseline/trained forecast, recommendations, queue estimate and invalid input |
-| Frontend | No frontend unit-test script found | — | `npm run build` performs TypeScript checking and Vite production bundling |
-
-### Verification performed for this README
-
-- **ML service:** `python -m pytest -q test_main.py` — **5 passed** in the inspected environment.
-- **Backend install/build/tests:** Not completed in this run; `npm ci` did not finish before the execution timeout.
-- **Frontend install/build:** Not run because dependency installation did not complete.
-- **Docker:** Not run.
-
-The repository's `TESTING_REPORT.md` records earlier successful backend compilation, backend tests, frontend production build, and ML tests. Those are historical report results, distinct from commands executed during this README generation.
-
-### Implementation status
-
-This table reflects the inspected source and route/controller wiring. It does not claim every hosted workflow has been independently tested end to end.
-
-| Area | Status | Verified notes |
-|---|---|---|
-| Customer portal | PARTIAL | Menu, cart, order history, tracking, favorites/reviews and checkout paths exist; no comprehensive frontend E2E suite is included. |
-| Owner portal | PARTIAL | Protected dashboard and operational pages exist; hosted access depends on an OWNER account in the deployed database. |
-| Authentication/RBAC | COMPLETE | bcrypt hashing, JWT access/refresh handling, auth rate limiter, and OWNER route middleware are present. |
-| Menu/category management | COMPLETE | Public reads and owner CRUD/availability routes are registered; mutations emit Socket.IO events. |
-| Order lifecycle | PARTIAL | Server-side pricing, idempotency, transition checks, pickup/inventory reservation and rollback logic exist; concurrency behavior is not established by the small unit suite. |
-| Real-time communication | PARTIAL | JWT-aware socket connection, role/user rooms, order-room ownership checks and event helpers exist; no dedicated automated Socket.IO integration test is included. |
-| Kitchen queue/KDS | PARTIAL | KDS views and deterministic priority queue exist; the FastAPI queue-predict endpoint is not wired into the Node queue controller. |
-| Payment integration | PARTIAL | Razorpay SDK, order creation, HMAC verification, webhook, counter-payment and refund routes exist; live provider operation depends on external credentials/configuration. |
-| Pickup and QR/token verification | PARTIAL | Slot reservation and READY/single-use pickup checks exist; device/scanner workflows are not covered by automated E2E tests. |
-| Inventory and recipes | PARTIAL | Recipe-dependent ingredient reservation, consumption/release, movement and waste records exist; automation depends on configured recipes and stock. |
-| Forecasting/recommendations | PARTIAL | Backend integrates FastAPI with fallbacks; forecast quality depends on real sales history and ML service availability. |
-| Preparation planner | PARTIAL | Uses sales history, forecasts, inventory/recipe capacity, waste signals, and owner action states; outputs depend on data availability. |
-| Analytics/reports | PARTIAL | Overview, profitability, sales reports, CSV, payment and audit-log routes/pages exist; full report E2E validation is not included. |
-| Deployment | PARTIAL | Netlify/Render configuration and Dockerfiles exist; live service state and production secrets must be checked in hosting dashboards. |
-
-**Documentation freshness:** Some audit and tracker documents in this repository describe an earlier implementation state and conflict with later source code. For example, the completion audit and implementation tracker still list some security and module changes as missing or pending even though corresponding code is present. Treat those reports as historical review records; source files and route registrations were used as the basis for this README. Update the audit documents separately to keep project records consistent.
-
-## Project Documentation
-
-The following documents were present in the inspected repository archive:
-
-| Document | Description |
-|---|---|
-| [API_DOCUMENTATION.md](API_DOCUMENTATION.md) | REST API and Socket.IO reference; compare endpoint paths with the source-derived API table above. |
-| [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) | Mongoose collection and field documentation |
-| [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) | Local and hosted deployment instructions |
-| [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | Project stages and delivery plan |
-| [IMPLEMENTATION_TRACKER.md](IMPLEMENTATION_TRACKER.md) | Implementation phase tracker; some statuses may predate later changes |
-| [MISSING_MODULES_REPORT.md](MISSING_MODULES_REPORT.md) | Earlier missing/disconnected module findings |
-| [ML_MODEL_REPORT.md](ML_MODEL_REPORT.md) | Forecasting, recommendation, and queue-intelligence notes |
-| [PROJECT_AUDIT.md](PROJECT_AUDIT.md) | Architecture and project audit |
-| [PROJECT_COMPLETION_AUDIT.md](PROJECT_COMPLETION_AUDIT.md) | Feature completion audit; some findings are stale relative to current code |
-| [SECURITY_CHECKLIST.md](SECURITY_CHECKLIST.md) | Security review checklist |
-| [SECURITY_REMEDIATION_REPORT.md](SECURITY_REMEDIATION_REPORT.md) | Earlier security findings; compare against current implementation |
-| [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md) | System architecture reference |
-| [TESTING_REPORT.md](TESTING_REPORT.md) | Historical build and test verification report |
-| [.env.example](.env.example) | Environment variable names and configuration template; do not put secrets in public files |
-
-## Security
-
-The inspected source includes these controls:
-
-- **Password handling:** Passwords are hashed with `bcryptjs`; password hashes are not returned in normal user responses.
-- **Authentication:** JWT access and refresh-token flows are implemented. Refresh-token records store a hash and include expiry/revocation fields.
-- **Authorization:** Owner routes use role middleware; public registration assigns `CUSTOMER`, not `OWNER`.
-- **Input validation:** Zod schemas validate key menu, order, payment, and settings payloads.
-- **HTTP protections:** Helmet, explicit CORS origin checks, general API rate limiting, and a stricter authentication limiter are configured.
-- **Socket authorization:** Invalid supplied JWTs are rejected; owner, customer, and order rooms are assigned/checked according to role and order ownership.
-- **Payment integrity:** Payment ownership, gateway-order matching, timing-safe HMAC comparison, webhook verification, and duplicate-event handling are implemented in the payment controller.
-- **Audit logging:** Sensitive operational actions are written through an audit service that redacts sensitive-looking detail keys.
-- **Production checks:** Startup validation checks database configuration, JWT secret strength, explicit CORS origins, and payment/simulator configuration.
-
-These controls do not replace a security review, penetration test, dependency audit, or production configuration review.
-
-> **Security reminder:** Never commit `.env` files, MongoDB credentials, JWT secrets, Razorpay secrets, or private API credentials to version control. Configure sensitive values through secure environment-variable settings on the deployment platform.
-
-The inspected `docker-compose.yml` contains hard-coded development JWT values. They are intentionally not reproduced here. Replace them with environment-driven secrets before using Compose in a shared environment. The `.gitignore` excludes `.env`, `.env.local`, and `.env.*.local`; verify no secret-bearing files are tracked before publishing.
-
-## Potential Future Enhancements
-
-- Add frontend component and end-to-end tests for checkout, owner workflows, payment callbacks, and real-time events.
-- Integrate the FastAPI queue-prediction endpoint into the Node queue workflow if model/service-based ETA is desired.
-- Add distributed tracing, alerting, and operational dashboards across the Node and Python services.
-- Expand concurrency and failure-injection testing for pickup capacity, inventory reservations, and cancellation.
-- Add a formal OpenAPI specification generated from or validated against route definitions.
-- Remove hard-coded values from Docker Compose and centralize local/production configuration.
-- Add accessibility audits and broader responsive-device testing.
-
-## Contributing
-
+No application can be described as “100% secure” based on a README or checklist.
+Project Documentation
+The repository contains additional technical documents:
+Document	Description
+[API_DOCUMENTATION.md](API_DOCUMENTATION.md)	API documentation and route notes.
+[DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)	MongoDB/Mongoose schema documentation.
+[SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md)	Architecture and service communication notes.
+[DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)	Deployment configuration and guidance.
+[ML_MODEL_REPORT.md](ML_MODEL_REPORT.md)	ML service and model notes.
+[TESTING_REPORT.md](TESTING_REPORT.md)	Historical testing report.
+[PROJECT_AUDIT.md](PROJECT_AUDIT.md)	Project audit findings.
+[PROJECT_COMPLETION_AUDIT.md](PROJECT_COMPLETION_AUDIT.md)	Feature-level completion audit and status matrix.
+[SECURITY_CHECKLIST.md](SECURITY_CHECKLIST.md)	Security checklist.
+[SECURITY_REMEDIATION_REPORT.md](SECURITY_REMEDIATION_REPORT.md)	Security findings and remediation notes.
+[IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)	Implementation plan.
+[IMPLEMENTATION_TRACKER.md](IMPLEMENTATION_TRACKER.md)	Implementation tracking notes.
+[MISSING_MODULES_REPORT.md](MISSING_MODULES_REPORT.md)	Missing-module report.
+Where a report conflicts with the latest source, inspect the source before relying on the report.
+Potential Improvements
+The following are potential next steps, not claims of completed functionality:
+- Add end-to-end browser tests for the full customer and owner journeys.
+- Add CI workflows for type-checking, backend tests, Python tests, and dependency/security scanning.
+- Add structured API schemas (for example, generated OpenAPI documentation for the Express API).
+- Add monitoring, structured alerting, and production readiness checks for dependent services.
+- Expand concurrency and failure-recovery tests for inventory reservations, pickup capacity, and payment reconciliation.
+- Add deployment smoke tests for the frontend, API, Socket.IO, and ML service.
+- Document operational backup, restore, and database migration procedures.
+Contributing
+Contributions and suggestions are welcome.
 1. Fork the repository.
-2. Create a focused branch: `git checkout -b feat/your-change`.
-3. Implement the change and add/update relevant tests and documentation.
-4. Run the relevant backend, frontend, and ML checks.
-5. Open a pull request describing the motivation, implementation, verification, and configuration changes.
+2. Create a focused branch for your change.
+3. Make the change and update relevant documentation.
+4. Run the applicable build and test commands.
+5. Open a pull request describing the change, its motivation, and verification performed.
+For substantial changes, discuss the proposed behaviour before implementation so that customer, kitchen, inventory, and payment workflows remain consistent.
+License
+No LICENSE file was present in the inspected repository archive. No open-source license is therefore asserted here. Add a license file and update this section if the project owner chooses to publish one.
+<div align="center">Making campus dining smarter
+Digital ordering · Intelligent operations · Data-informed decisions
 
-For changes involving payments, authentication, inventory, or order state, include authorization and failure-path tests wherever possible.
-
-## License
-
-No `LICENSE` file was present in the inspected repository archive. Until a license is added, do not assume that reuse or redistribution is granted under an open-source license.
-
----
-
-<div align="center">
-
-### QuickBite
-
-**Smart Ordering. Less Waiting. Better Dining.**
-
-[Open the Live Application](https://quickbite4clg.netlify.app) · [Explore the GitHub Repository](https://github.com/SatishReddy2804/QuickBite--College-Canteen-Smart-Ordering-System)
-
-Thank you for exploring QuickBite.
->>>>>>> d3742f75ec707820c40f5c930935afe7c48a390b
-
+Open QuickBite · Explore the source on GitHub
 </div>
